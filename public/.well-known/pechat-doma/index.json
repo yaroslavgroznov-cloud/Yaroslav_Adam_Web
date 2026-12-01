@@ -1,0 +1,10 @@
+{
+ "chto": "Открытые ключи печати Дома Грозновых (Ed25519 + ML-DSA-65). Ими проверяются печати вековых капсул и квитанций Дома.",
+ "what": "Public seal keys of the House of Groznov (Ed25519 + ML-DSA-65) for verifying century capsules and receipts.",
+ "kak_proverit": "Печать лежит рядом с tagmanifest-sha256.txt капсулы (*.pechat.json); ключи — те же, что в самой капсуле (klyuchi/). Сверка: sha256 файла ключа равен значению ниже.",
+ "opublikovano": "2026-12-01",
+ "klyuchi_sha256": {
+  "pechat_ed25519.pub.pem": "88337765fb5894638ec858758f7f7323caa6ea20c4f788c49300fd546c903bcf",
+  "pechat_ml-dsa-65.pub.pem": "616b30cd67d3714370c6c60ad671add1a1ab7cec68248aad3c8aeb724bee1b06"
+ }
+}
