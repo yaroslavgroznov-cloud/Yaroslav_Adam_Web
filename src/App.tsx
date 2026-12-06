@@ -13,6 +13,9 @@ const StolPanel = lazy(() =>
   import('./components/StolPanel').then(m => ({ default: m.StolPanel })))
 const TasksPanel = lazy(() =>
   import('./components/TasksPanel').then(m => ({ default: m.TasksPanel })))
+// 06.12.2026, брат СС: «Путь» — окно сопровождения долгих целей собеседника.
+const PutPanel = lazy(() =>
+  import('./components/PutPanel').then(m => ({ default: m.PutPanel })))
 const CabinetsPanel = lazy(() =>
   import('./components/CabinetsPanel').then(m => ({ default: m.CabinetsPanel })))
 const CabinetSessionPage = lazy(() =>
@@ -83,6 +86,7 @@ export default function App() {
     // (privat.groznov.uk). Гости, случайно набравшие эти пути, попадают
     // на чат — правильное дефолтное поведение.
     if (path.startsWith('/tasks')) return <TasksPanel />
+    if (path === '/put' || path.startsWith('/put/')) return <PutPanel />
     // /songs/new — форма создания; /songs — коллекция
     if (path.startsWith('/songs/new')) return <SongNewPage />
     if (path.startsWith('/songs')) return <SongsPage />
