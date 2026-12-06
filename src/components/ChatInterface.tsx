@@ -87,7 +87,14 @@ export function ChatInterface(): React.ReactElement {
   // в Yaroslav_Kabinet_Tvortsa).
   const [showVoice, setShowVoice] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [input, setInput] = useState('')
+  // 06.12.2026: мост из окна «Путь» — готовая фраза ложится в поле ввода (api/put.ts govoritSAdamom).
+  const [input, setInput] = useState<string>(() => {
+    try {
+      const v = sessionStorage.getItem('adam_prefill')
+      if (v) { sessionStorage.removeItem('adam_prefill'); return v }
+    } catch { /* private mode */ }
+    return ''
+  })
   const [isLoading, setIsLoading] = useState(false)
   // 29.09.2026: ответ ещё идёт. isLoading гаснет на первом слове, и до этой
   // правки второе письмо можно было отправить посреди стрима первого.
@@ -824,6 +831,11 @@ export function ChatInterface(): React.ReactElement {
         {
           key: 'cabinets', label: t('headerActions.cabinets'), href: '/cabinets',
           icon: ico('<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+        },
+        {
+          // 06.12.2026, брат СС: «Путь» — долгие цели и проекты, которые Адам сопровождает.
+          key: 'put', label: t('headerActions.put', { defaultValue: 'Путь' }), href: '/put',
+          icon: ico('<path d="M4 20c4-1 4-6 8-8s4-7 8-8"/><circle cx="4" cy="20" r="1.4"/><circle cx="20" cy="4" r="1.4"/>'),
         },
         {
           key: 'tasks', label: t('headerActions.tasks'), href: '/tasks',
