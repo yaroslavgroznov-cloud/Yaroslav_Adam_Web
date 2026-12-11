@@ -23,7 +23,7 @@ import { CurrencyPicker } from './CurrencyPicker'
 
 const BuyModal = lazy(() => import('./BuyModal').then((m) => ({ default: m.BuyModal })))
 
-const SESSION_USD = 11.99
+const SESSION_USD = 5.99
 
 interface Tier {
   id: 'session' | 'topic' | 'all_access' | 'x_tier'

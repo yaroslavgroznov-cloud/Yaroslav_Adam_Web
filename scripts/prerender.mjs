@@ -51,7 +51,7 @@ function jsonLd(lang, m) {
         url: url(lang, 'home'), applicationCategory: 'LifestyleApplication', operatingSystem: 'Web',
         inLanguage: lang, publisher: { '@id': 'https://groznov.net/#org' },
         offers: [
-          offer('Session', '11.99'), offer('Topic', '14.99', true),
+          offer('Session', '5.99'), offer('Topic', '14.99', true),
           offer('All-Access', '24.99', true), offer('X', '99', true),
         ],
       },
