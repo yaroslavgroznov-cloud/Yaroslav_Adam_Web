@@ -315,7 +315,9 @@ export function ChatInterface(): React.ReactElement {
     >
       <header className="talk-head">
         <div className="talk-name">
-          <img src="/img/crest-160.webp" width={44} height={45} alt="" />
+          <a className="brand-home" href="/" aria-label={t('ui.house')}>
+            <img src="/img/crest-160.webp" width={44} height={45} alt="" />
+          </a>
           <p><b>{t('header.title')}</b><span>{t('header.subtitle')}</span></p>
         </div>
         <p className="talk-motto">{t('header.motto')}</p>

@@ -80,7 +80,7 @@ export function SidebarNav({ groups, primary, narrow, onNarrow, drawer, onPick, 
     <div className={drawer ? 'side side--drawer' : 'side'} data-narrow={narrow ? '1' : undefined}>
       <div className="side-top">
         {!narrow && (
-          <a href="/chat" onClick={onPick}>
+          <a className="brand-home" href="/" onClick={onPick}>
             <img src="/img/crest-160.webp" width={34} height={35} alt="" />
             {t('ui.house')}
           </a>

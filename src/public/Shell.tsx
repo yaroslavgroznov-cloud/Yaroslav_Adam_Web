@@ -42,10 +42,14 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
       <PageFrame isDark={isDark} />
 
       <header className="pub-head">
-        <a className="pub-brand" href={home} aria-label={t('landing.hero_name')}>
-          <img src="/img/crest-160.webp" width={40} height={41} alt="" />
-          <span>{t('landing.hero_name')}</span>
-        </a>
+        <div className="pub-brand">
+          <a className="brand-home" href={home} aria-label={t('home.nav_home')}>
+            <img src="/img/crest-160.webp" width={40} height={41} alt="" />
+          </a>
+          <a className="brand-conversation" href="/chat" aria-label={`${t('landing.hero_name')} — ${t('home.nav_talk')}`}>
+            {t('landing.hero_name')}
+          </a>
+        </div>
         <nav className="pub-nav" aria-label={t('home.nav_label')}>
           <a href={`${home}#talk`}>{t('home.nav_talk')}</a>
           <a href={`${home}#topics`}>{t('home.nav_topics')}</a>

@@ -154,6 +154,32 @@ body {
   .page-frame-corner { animation: none; }
 }
 
+.brand-home img { display: block; }
+.brand-home:focus-visible img { filter: drop-shadow(0 0 0.3rem var(--gold)); }
+.brand-conversation:focus-visible {
+  color: var(--gold-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand-home:hover img { filter: drop-shadow(0 0 0.3rem var(--gold)); }
+  .brand-conversation:hover {
+    color: var(--gold-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-home img { transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out); }
+  .brand-conversation { transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .brand-home:hover img { transform: scale(1.12); }
+    .brand-conversation:hover { transform: translateY(-2px); }
+  }
+  .brand-home:active img { transform: scale(0.96); }
+  .brand-conversation:active { transform: translateY(1px); }
+}
+
 /* Кольцо фокуса с клавиатуры — одно на весь Дом, цвет ведёт тема. */
 :where(a, button, select, input, textarea, summary, audio, [tabindex]):focus-visible {
   outline: 2px solid var(--ring);
