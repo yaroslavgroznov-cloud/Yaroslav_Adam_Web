@@ -39,8 +39,8 @@ self.addEventListener('push', (event: PushEvent) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/icon.svg',
-      badge: '/icon.svg',
+      icon: '/img/icon-192.png',
+      badge: '/img/icon-192.png',
       tag,
       data: { url },
       vibrate: [180, 90, 180],

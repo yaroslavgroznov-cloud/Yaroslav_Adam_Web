@@ -6,8 +6,8 @@
 // L-shaped угловые засечки на пересечении рамок.
 //
 // Рамка — fixed на viewport (декоративная), pointer-events: none —
-// не мешает кликам и скроллу. На очень узких экранах <380px рамка
-// уходит на minimal margin чтобы не съедать контент.
+// не мешает кликам и скроллу. Отступы — классы .page-frame / .page-frame-inner
+// в index.css: на телефоне рамка прижата к краю, чтобы текст её не касался.
 import React from 'react'
 
 interface PageFrameProps {
@@ -34,12 +34,7 @@ export function PageFrame({ isDark }: PageFrameProps): React.ReactElement {
   return (
     <div
       aria-hidden="true"
-      style={{
-        position: 'fixed',
-        inset: '14px',
-        pointerEvents: 'none',
-        zIndex: 1,
-      }}
+      className="page-frame"
     >
       {/* Внешняя рамка — burgundy 1px */}
       <div
@@ -52,9 +47,9 @@ export function PageFrame({ isDark }: PageFrameProps): React.ReactElement {
       />
       {/* Внутренняя рамка — gold 0.5px, offset 8px */}
       <div
+        className="page-frame-inner"
         style={{
           position: 'absolute',
-          inset: '8px',
           border: `0.5px solid ${gold}`,
           borderRadius: '1px',
           opacity: 0.7,

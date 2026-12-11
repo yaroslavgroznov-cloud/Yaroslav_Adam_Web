@@ -20,12 +20,6 @@ const CabinetsPanel = lazy(() =>
   import('./components/CabinetsPanel').then(m => ({ default: m.CabinetsPanel })))
 const CabinetSessionPage = lazy(() =>
   import('./components/CabinetSessionPage').then(m => ({ default: m.CabinetSessionPage })))
-const LandingPage = lazy(() =>
-  import('./components/LandingPage').then(m => ({ default: m.LandingPage })))
-const PricingPage = lazy(() =>
-  import('./components/PricingPage').then(m => ({ default: m.PricingPage })))
-const LegalPage = lazy(() =>
-  import('./components/LegalPage').then(m => ({ default: m.LegalPage })))
 const SongsPage = lazy(() =>
   import('./components/SongsPage').then(m => ({ default: m.SongsPage })))
 const SongNewPage = lazy(() =>
@@ -71,17 +65,8 @@ export default function App() {
   }, [])
 
   const render = (): React.ReactElement => {
-    // 2026-06-04: корень и /welcome → публичный лендинг (за CF Access bypass).
-    // ChatInterface переехал на /chat (требует CF Access OTP).
-    if (path === '/' || path.startsWith('/welcome')) return <LandingPage />
-    if (path.startsWith('/pricing')) return <PricingPage />
-    // Юр-документи Дому (публічні, без CF Access).
-    if (path.startsWith('/terms-en')) return <LegalPage doc="terms-en" />
-    if (path.startsWith('/terms')) return <LegalPage doc="terms" />
-    if (path.startsWith('/privacy-en')) return <LegalPage doc="privacy-en" />
-    if (path.startsWith('/privacy')) return <LegalPage doc="privacy" />
-    if (path.startsWith('/refund-en')) return <LegalPage doc="refund-en" />
-    if (path.startsWith('/refund')) return <LegalPage doc="refund" />
+    // Лендинг, цены и юридические документы открывает boot/public.tsx —
+    // сюда они не приходят (развилка в main.tsx).
     // 2026-07-02: /kill-switch и /me переехали в Yaroslav_Kabinet_Tvortsa
     // (privat.groznov.uk). Гости, случайно набравшие эти пути, попадают
     // на чат — правильное дефолтное поведение.
@@ -104,19 +89,10 @@ export default function App() {
     return <ChatInterface />
   }
 
-  // На лендинге и pricing переключатель уже в header — floating не нужен.
-  const isLanding =
-    path === '/' ||
-    path.startsWith('/welcome') ||
-    path.startsWith('/pricing') ||
-    path.startsWith('/terms') ||
-    path.startsWith('/privacy') ||
-    path.startsWith('/refund') ||
-    path.startsWith('/songs')
   // 13.09.2026: на /chat регулятор шрифта переехал в подвал левой колонки —
   // плавающий здесь стал бы вторым тем же контролом, а дубли Творец уже
   // назвал поимённо (два выбора комнаты).
-  const showFloatingFontScale = !isLanding && !path.startsWith('/chat')
+  const showFloatingFontScale = !path.startsWith('/songs') && !path.startsWith('/chat')
 
   return (
     <>

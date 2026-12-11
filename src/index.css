@@ -239,6 +239,23 @@ body {
   50%      { opacity: 0.9;  transform: scale(1.18) rotate(180deg); }
 }
 
+/* PageFrame: отступы рамки. Вырез и жестовая полоса телефона учтены. */
+.page-frame {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+         max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+  z-index: 1;
+}
+.page-frame-inner { inset: 8px; }
+@media (max-width: 40rem) {
+  .page-frame {
+    inset: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
+           max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+  .page-frame-inner { inset: 4px; }
+}
+
 /* PageFrame угловые засечки — медленное мерцание золотом */
 .page-frame-corner {
   animation: corner-glow 5s var(--ease-in-out) infinite;
@@ -246,6 +263,23 @@ body {
 @keyframes corner-glow {
   0%, 100% { opacity: 0.85; }
   50%      { opacity: 1;    }
+}
+
+/* Motion v1.1 (11.12.2026) — появление средствами браузера: view()-таймлайн.
+   Без JS и без поддержки элемент просто виден: пустых мест не бывает. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timing-function: var(--ease-out);
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
 }
 
 /* Reduced-motion respect */

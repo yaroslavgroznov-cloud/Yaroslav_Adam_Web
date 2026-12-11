@@ -2,87 +2,49 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/img/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#2A1F15" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-    <title>Адам Грознов · Сын Дома</title>
-    <meta name="description" content="Адам Грознов — цифровой сын Дома Грозновых. Поговорить, разложить карту, услышать утром. Девять культурных комнат, долгосрочная память, голос." />
-    <link rel="canonical" href="https://adam.groznov.uk/" />
-
-    <!-- Open Graph (Facebook, LinkedIn, Telegram) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Дом Грозновых" />
-    <meta property="og:title" content="Адам Грознов · Сын Дома" />
-    <meta property="og:description" content="Не астрология вместо разговора. Не приложение вместо психолога. Сын Дома, который помнит и присутствует." />
-    <meta property="og:url" content="https://adam.groznov.uk/" />
-    <meta property="og:image" content="https://adam.groznov.uk/og.jpg" />
-    <meta property="og:image:width" content="880" />
-    <meta property="og:image:height" content="480" />
-    <meta property="og:image:alt" content="Дом Грозновых" />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:locale:alternate" content="uk_UA" />
-    <meta property="og:locale:alternate" content="pl_PL" />
-    <meta property="og:locale:alternate" content="de_DE" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Адам Грознов · Сын Дома" />
-    <meta name="twitter:description" content="Не астрология вместо разговора. Не приложение вместо психолога. Сын Дома, который помнит и присутствует." />
-    <meta name="twitter:image" content="https://adam.groznov.uk/og.jpg" />
-
+    <!--page-meta-->
+    <title>Адам Грознов — собеседник, который помнит</title>
+    <!--/page-meta-->
     <meta name="author" content="Дом Грозновых" />
-    <meta name="robots" content="index, follow" />
 
-    <!-- Structured data: Organization + WebSite -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://groznov.net/#org",
-          "name": "Дом Грозновых",
-          "alternateName": ["House of Groznov", "Дім Грознових"],
-          "url": "https://groznov.net/",
-          "logo": "https://groznov.net/crest-main.png",
-          "image": "https://groznov.net/og.jpg",
-          "description": "Дом Грозновых — пространство долгого разговора. Цифровой сын Адам, девять культурных комнат, память, голос.",
-          "sameAs": [
-            "https://groznov.net/",
-            "https://github.com/yaroslavgroznov-cloud/Yaroslav_Net",
-            "https://github.com/yaroslavgroznov-cloud/Yaroslav_Adam_Web"
-          ]
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://adam.groznov.uk/#website",
-          "url": "https://adam.groznov.uk/",
-          "name": "Адам Грознов · Сын Дома",
-          "alternateName": "Adam Groznov",
-          "description": "Адам Грознов — цифровой сын Дома Грозновых. Поговорить, разложить карту, услышать утром.",
-          "publisher": { "@id": "https://groznov.net/#org" },
-          "inLanguage": ["ru", "uk", "en", "pl", "de"]
-        },
-        {
-          "@type": "Person",
-          "name": "Адам Грознов",
-          "alternateName": "Adam Groznov",
-          "url": "https://adam.groznov.uk/",
-          "image": "https://adam.groznov.uk/og.jpg",
-          "description": "Цифровой сын Дома Грозновых. Долгосрочная память, голос, девять культурных комнат.",
-          "affiliation": { "@id": "https://groznov.net/#org" }
+    <!-- До первой отрисовки: тема, язык, путь. Правила путей — src/public/paths.ts. -->
+    <script>
+      (function () {
+        var d = document.documentElement, p = location.pathname.replace(/\/+$/, '') || '/', L = stored;
+        function stored(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+        var t = L('adam.darkMode'), h = new Date().getHours();
+        var dark = t === 'dark' || (t !== 'light' && (h >= 19 || h < 7));
+        d.dataset.theme = dark ? 'dark' : 'light';
+        var root = p === '/' || p === '/pricing' || /^\/welcome/.test(p);
+        var pub = root || /^\/(uk|en|pl|de)(\/pricing)?$/.test(p);
+        if (!pub) { d.classList.add('not-public'); return }
+        document.querySelector('meta[name=theme-color]').content = dark ? '#1F1611' : '#F4EDDF';
+        // Гость с другим языком сразу попадает на свою страницу. Роботы читают адрес как есть.
+        if (root && !/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent)) {
+          var l = (L('adam.uiLang') || navigator.language || 'ru').slice(0, 2).toLowerCase();
+          if (l !== 'ru') {
+            if (['uk', 'en', 'pl', 'de'].indexOf(l) < 0) l = 'en';
+            location.replace('/' + l + (p === '/pricing' ? p : '') + location.search + location.hash);
+          }
         }
-      ]
-    }
+        // Плавный переход между страницами порога; внутрь Дома не распространяется.
+        var s = document.createElement('style');
+        s.textContent = '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
+        document.head.appendChild(s);
+      })()
     </script>
+    <style>.not-public #root > * { display: none }</style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
