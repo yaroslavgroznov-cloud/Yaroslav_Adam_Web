@@ -325,7 +325,6 @@ export function ChatInterface(): React.ReactElement {
       {search !== null && (
         <div className="strip">
           <form className="strip-in" role="search" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === 'Escape') setSearch(null) }}>
-            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- поле открыто нажатием «Поиск» */}
             <input className="inp" type="search" autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search.placeholder')} aria-label={t('search.placeholder')} />
             {query && <span className="muted num" role="status">{shown.length}/{messages.length}</span>}
             <button type="button" className="ico" onClick={() => setSearch(null)} aria-label={t('common.close')}><Icon name="close" /></button>

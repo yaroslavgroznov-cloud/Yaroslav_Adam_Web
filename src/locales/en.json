@@ -1154,7 +1154,7 @@
     "f_kriterij": "How we'll know we arrived (number, date, frequency)",
     "f_sfera": "area",
     "f_srok": "deadline",
-    "f_ritm": "check-in every, days",
+    "f_ritm": "check-in every … days",
     "f_shag": "First small step",
     "f_vehi": "Milestones — one per line",
     "f_veha": "new milestone",
