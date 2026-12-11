@@ -23,6 +23,24 @@ export function parsePublicPath(pathname: string): { lang: PublicLang; page: Pub
 
 export type LegalDoc = 'terms' | 'terms-en' | 'privacy' | 'privacy-en' | 'refund' | 'refund-en'
 
+export const LEGAL_DOCS: LegalDoc[] = ['terms', 'terms-en', 'privacy', 'privacy-en', 'refund', 'refund-en']
+
+export const LEGAL_TITLES: Record<LegalDoc, string> = {
+  terms: 'Договір Оферти — Адам Грознов',
+  'terms-en': 'Terms of Service — Adam Groznov',
+  privacy: 'Політика конфіденційності — Адам Грознов',
+  'privacy-en': 'Privacy Policy — Adam Groznov',
+  refund: 'Умови повернення коштів — Адам Грознов',
+  'refund-en': 'Refund Policy — Adam Groznov',
+}
+
+export const legalLang = (doc: LegalDoc): 'uk' | 'en' => (doc.endsWith('-en') ? 'en' : 'uk')
+
+/** Тот же документ на другом языке: их два, украинский и английский. */
+export const legalHref = (doc: LegalDoc, lang: PublicLang): string => `/${doc.replace('-en', '')}${lang === 'en' ? '-en' : ''}`
+
+export const legalFile = (doc: LegalDoc): string => `/legal/${doc.replace('-en', '')}-${legalLang(doc)}.md`
+
 export function parseLegalPath(pathname: string): LegalDoc | null {
   const m = /^\/(terms|privacy|refund)(-en)?/.exec(pathname)
   return m ? ((m[1] + (m[2] ?? '')) as LegalDoc) : null

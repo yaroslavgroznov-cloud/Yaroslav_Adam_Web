@@ -5,24 +5,10 @@
 // Same-origin: adam.groznov.uk/me/* и /auth/google/* идут через
 // Pages Function proxy на adam-api.groznov.uk.
 
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
-}
-
 // ==========================================================================
 // F.94 — экспорт автобиографии (GDPR art. 20)
 // ==========================================================================
-
+import { BASE, jsonOrError } from './http'
 export type BiographyFormat = 'json' | 'md' | 'pdf' | 'docx'
 
 /** Возвращает URL для скачивания биографии. Браузер сам инициирует загрузку. */

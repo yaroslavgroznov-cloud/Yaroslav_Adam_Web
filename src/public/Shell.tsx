@@ -9,7 +9,7 @@ import { useDarkMode } from '../hooks/useDarkMode'
 import { useFontScale } from '../hooks/useFontScale'
 import { useHydrated } from '../hooks/useHydrated'
 import { STORAGE_KEY } from '../i18n'
-import { LANG_NAMES, PUBLIC_LANGS, publicHref, type PublicLang, type PublicPage } from './paths'
+import { LANG_NAMES, legalHref, PUBLIC_LANGS, publicHref, type LegalDoc, type PublicLang, type PublicPage } from './paths'
 
 function rememberLang(lang: PublicLang): void {
   try { window.localStorage.setItem(STORAGE_KEY, lang) } catch { /* приватный режим: язык останется в адресе */ }
@@ -17,7 +17,7 @@ function rememberLang(lang: PublicLang): void {
 
 interface ShellProps {
   lang: PublicLang
-  page: PublicPage
+  page: PublicPage | LegalDoc
   children: React.ReactNode
 }
 
@@ -27,7 +27,14 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
   const { isDark: dark, setPref } = useDarkMode()
   const isDark = hydrated && dark
   const { scale, setScale } = useFontScale()
-  const home = publicHref(lang, 'home')
+  // Документы есть на двух языках, а читает их любой гость: ссылки наружу ведут в
+  // корень, где он попадёт на свой язык, и чтение оферты выбор языка не меняет.
+  const doc = page === 'home' || page === 'pricing' ? null : page
+  const langs: readonly PublicLang[] = doc ? ['uk', 'en'] : PUBLIC_LANGS
+  const hrefIn = (l: PublicLang): string => (page === 'home' || page === 'pricing' ? publicHref(l, page) : legalHref(page, l))
+  const keep = (l: PublicLang): void => { if (!doc) rememberLang(l) }
+  const base = doc ? 'ru' : lang
+  const home = publicHref(base, 'home')
 
   return (
     <div className="pub">
@@ -47,7 +54,7 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
         <div className="pub-tools">
           <a
             className="pub-nav-price"
-            href={publicHref(lang, 'pricing')}
+            href={publicHref(base, 'pricing')}
             aria-current={page === 'pricing' ? 'page' : undefined}
           >
             {t('home.nav_tiers')}
@@ -58,11 +65,11 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
             value={lang}
             onChange={(e) => {
               const next = e.target.value as PublicLang
-              rememberLang(next)
-              window.location.assign(publicHref(next, page))
+              keep(next)
+              window.location.assign(hrefIn(next))
             }}
           >
-            {PUBLIC_LANGS.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
+            {langs.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
           </select>
           <button
             type="button"
@@ -92,12 +99,12 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
             <li>{t('landing.footer_refund_label')}: <a href="/refund" lang="uk">Українська</a> · <a href="/refund-en" lang="en">English</a></li>
           </ul>
           <ul className="pub-foot-langs">
-            {PUBLIC_LANGS.map((l) => (
+            {langs.map((l) => (
               <li key={l}>
                 <a
-                  href={publicHref(l, page)} hrefLang={l} lang={l}
+                  href={hrefIn(l)} hrefLang={l} lang={l}
                   aria-current={l === lang ? 'true' : undefined}
-                  onClick={() => rememberLang(l)}
+                  onClick={() => keep(l)}
                 >
                   {LANG_NAMES[l]}
                 </a>

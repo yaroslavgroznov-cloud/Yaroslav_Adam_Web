@@ -7,9 +7,8 @@
 // на adam-api.groznov.uk (с inject X-Adam-User-Email + X-Adam-Proxy-Secret).
 //
 // Same-origin — один OTP на adam.groznov.uk покрывает всё, iOS Safari работает.
+import { ApiError, BASE, toApiError } from './http'
 import type { ChatMessage, AdamChatResponse, HodMysliSobytie, MessageAttachment, MessageVariant } from '../types'
-
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
 
 export interface ActiveConversationResponse {
   conversation_id: string
@@ -78,14 +77,7 @@ export async function adamGetActive(room?: string): Promise<ActiveConversationRe
   const res = await fetch(url, {
     credentials: 'include',
   })
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
+  if (!res.ok) throw await toApiError(res)
   const raw = (await res.json()) as { conversation_id: string; messages: RawActiveMessage[] }
   return { conversation_id: raw.conversation_id, messages: raw.messages.map(toChatMessage) }
 }
@@ -102,20 +94,13 @@ export async function adamChatRequest(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
+  if (!res.ok) throw await toApiError(res)
   return (await res.json()) as AdamChatResponse
 }
 
 export async function adamGetRooms(): Promise<RoomsResponse> {
   const res = await fetch(`${BASE}/adam/rooms`, { credentials: 'include' })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw await toApiError(res)
   return (await res.json()) as RoomsResponse
 }
 
@@ -125,7 +110,9 @@ export interface StreamCallbacks {
   onMysl?: (evt: HodMysliSobytie) => void
   // L0: message_id ассистентского сообщения приходит в событии 'done'.
   onDone: (messageId?: string) => void
-  onError: (detail: string) => void
+  /** Строка статуса от сервера («ищу…»), пока ответа ещё нет. */
+  onStatus?: (text: string) => void
+  onError: (err: unknown) => void
 }
 
 // L0 самообучения: 👍/👎 на ответ Адама. rating: 1 = 👍, -1 = 👎.
@@ -138,11 +125,7 @@ export async function adamFeedback(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message_id: messageId, rating, reason: reason ?? null }),
   })
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try { const j = await res.json(); if (j && typeof j.detail === 'string') detail = j.detail } catch { /* */ }
-    throw new Error(detail)
-  }
+  if (!res.ok) throw await toApiError(res)
 }
 
 export interface StreamOptions {
@@ -188,12 +171,7 @@ export function adamChatStream(
         signal: controller.signal,
       })
       if (!res.ok || !res.body) {
-        let detail = `HTTP ${res.status}`
-        try {
-          const j = await res.json()
-          if (j && typeof j.detail === 'string') detail = j.detail
-        } catch { /* not json */ }
-        cb.onError(detail)
+        cb.onError(await toApiError(res))
         return
       }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -233,8 +211,13 @@ export function adamChatStream(
             cb.onDone(evt.message_id ?? undefined)
             return
           } else if (evt.type === 'error') {
-            cb.onError(evt.detail ?? 'stream error')
+            // detail здесь — имя класса исключения: в журнал, человеку не показываем.
+            console.error('[adam] стрим оборвался:', evt.detail)
+            cb.onError(new ApiError(503, { code: 'stream' }))
             return
+          } else if (evt.type === 'status' && evt.text) {
+            firstDeltaSeen = true
+            cb.onStatus?.(evt.text)
           }
         }
       }
@@ -250,7 +233,7 @@ export function adamChatStream(
         await new Promise((r) => setTimeout(r, backoffMs * attempt))
         return run()
       }
-      cb.onError('Пустой ответ от Адама. Попробуй ещё раз.')
+      cb.onError(new ApiError(503))
     } catch (err) {
       if ((err as Error).name === 'AbortError') return
       // Сетевая ошибка. Ретраим только если первого delta ещё не было.
@@ -259,7 +242,7 @@ export function adamChatStream(
         await new Promise((r) => setTimeout(r, backoffMs * attempt))
         return run()
       }
-      cb.onError(err instanceof Error ? err.message : 'stream failure')
+      cb.onError(err)
     }
   }
 
@@ -269,10 +252,9 @@ export function adamChatStream(
 
 export async function adamHealthRequest(): Promise<{ status: string; sprint: string }> {
   const res = await fetch(`${BASE}/adam/health`, { credentials: 'include' })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw await toApiError(res)
   return res.json()
 }
-
 
 /** Закрыть текущую беседу и открыть новую (слово Творца 13.09.2026).
  *
@@ -287,21 +269,14 @@ export async function adamCloseConversation(room?: string): Promise<{ closed_id:
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(room ? { room } : {}),
   })
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
+  if (!res.ok) throw await toApiError(res)
   return (await res.json()) as { closed_id: string | null }
 }
 
 /** Список бесед пользователя — свежие сверху. */
 export async function adamListConversations(): Promise<ConversationBrief[]> {
   const res = await fetch(`${BASE}/adam/conversations`, { credentials: 'include' })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw await toApiError(res)
   const j = (await res.json()) as { conversations: ConversationBrief[] }
   return j.conversations
 }
@@ -311,11 +286,10 @@ export async function adamGetConversation(id: string): Promise<ActiveConversatio
   const res = await fetch(`${BASE}/adam/conversations/${encodeURIComponent(id)}`, {
     credentials: 'include',
   })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw await toApiError(res)
   const raw = (await res.json()) as { conversation_id: string; messages: RawActiveMessage[] }
   return { conversation_id: raw.conversation_id, messages: raw.messages.map(toChatMessage) }
 }
-
 
 /** Плотность окна диалога — из чего сложен ход Адама прямо сейчас. */
 export interface ContextBudgetPart { key: string; label: string; tokens: number }
@@ -335,6 +309,6 @@ export async function adamContextBudget(room?: string): Promise<ContextBudget> {
     ? `${BASE}/adam/context/budget?room=${encodeURIComponent(room)}`
     : `${BASE}/adam/context/budget`
   const res = await fetch(url, { credentials: 'include' })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw await toApiError(res)
   return (await res.json()) as ContextBudget
 }

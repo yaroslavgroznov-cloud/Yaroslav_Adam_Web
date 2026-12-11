@@ -1,4 +1,4 @@
-// Пререндер порога: 5 языков × (лендинг, цены) → готовый HTML в dist.
+// Пререндер порога: 5 языков × (лендинг, цены) и шесть юридических документов → готовый HTML в dist.
 //
 // Cloudflare Pages отдаёт en.html по адресу /en, en/pricing.html — по /en/pricing.
 // index.html остаётся и лендингом, и SPA-fallback для /chat и прочих: чужую
@@ -6,7 +6,9 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { PAGES, PUBLIC_LANGS, publicHref, render } from '../node_modules/.prerender/prerender.js'
+import {
+  LEGAL_DOCS, legalFile, legalHref, legalLang, PAGES, PUBLIC_LANGS, publicHref, render, renderLegal,
+} from '../node_modules/.prerender/prerender.js'
 
 const ORIGIN = 'https://adam.groznov.uk'
 const OG_LOCALE = { ru: 'ru_RU', uk: 'uk_UA', en: 'en_US', pl: 'pl_PL', de: 'de_DE' }
@@ -102,11 +104,30 @@ for (const lang of PUBLIC_LANGS) {
   }
 }
 
+for (const doc of LEGAL_DOCS) {
+  const lang = legalLang(doc)
+  const m = await renderLegal(doc, await readFile(join(dist, legalFile(doc)), 'utf8'))
+  const meta = [
+    `<title>${esc(m.title)}</title>`,
+    `<meta name="description" content="${esc(m.description)}" />`,
+    `<link rel="canonical" href="${ORIGIN}/${doc}" />`,
+    ...['uk', 'en'].map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${legalHref(doc, l)}" />`),
+    '<meta name="robots" content="index, follow" />',
+    ...fontPreloads(lang),
+  ].join('\n    ')
+  const html = template
+    .replace('<html lang="ru">', `<html lang="${lang}">`)
+    .replace(META, () => meta)
+    .replace(ROOT, () => `<div id="root" data-prerendered="${doc}">${m.html}</div>`)
+  await writeFile(join(dist, `${doc}.html`), html)
+  console.log('пререндер', `/${doc}`.padEnd(12), `${(html.length / 1024).toFixed(0)} КБ`)
+}
+
 const alternates = (page) => PUBLIC_LANGS
   .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(l, page)}"/>`).join('\n')
 const rows = [
   ...PAGES.flatMap((page) => PUBLIC_LANGS.map((l) => `  <url>\n    <loc>${url(l, page)}</loc>\n${alternates(page)}\n  </url>`)),
-  ...['terms', 'terms-en', 'privacy', 'privacy-en', 'refund', 'refund-en'].map((p) => `  <url><loc>${ORIGIN}/${p}</loc></url>`),
+  ...LEGAL_DOCS.map((p) => `  <url><loc>${ORIGIN}/${p}</loc></url>`),
 ]
 await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="48x48" href="/img/favicon-48.png" />
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#2A1F15" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -24,7 +24,7 @@
         var dark = t === 'dark' || (t !== 'light' && (h >= 19 || h < 7));
         d.dataset.theme = dark ? 'dark' : 'light';
         var root = p === '/' || p === '/pricing' || /^\/welcome/.test(p);
-        var pub = root || /^\/(uk|en|pl|de)(\/pricing)?$/.test(p);
+        var pub = root || /^\/(terms|privacy|refund)(-en)?$/.test(p) || /^\/(uk|en|pl|de)(\/pricing)?$/.test(p);
         if (!pub) { d.classList.add('not-public'); return }
         document.querySelector('meta[name=theme-color]').content = dark ? '#1F1611' : '#F4EDDF';
         // Гость с другим языком сразу попадает на свою страницу. Роботы читают адрес как есть.

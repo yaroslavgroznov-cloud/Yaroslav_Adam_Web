@@ -4,24 +4,19 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 
 import { initI18n } from '../i18n'
-import { parseLegalPath, parsePublicPath } from '../public/paths'
-
-async function legalLang(): Promise<string> {
-  let stored: string | null = null
-  try { stored = window.localStorage.getItem('adam.uiLang') } catch { /* приватный режим */ }
-  const l = (stored ?? navigator.language).slice(0, 2)
-  return ['ru', 'uk', 'en', 'pl', 'de'].includes(l) ? l : 'en'
-}
+import { legalLang, parseLegalPath, parsePublicPath } from '../public/paths'
 
 export async function boot(root: HTMLElement): Promise<void> {
   const legal = parseLegalPath(window.location.pathname)
   if (legal) {
-    const [{ LegalPage }] = await Promise.all([
-      import('../components/LegalPage'), initI18n(await legalLang()),
-    ])
+    // Текст документа уже в странице: берём его оттуда, разметку заново не качаем.
+    const ready = root.dataset.prerendered === legal ? root.querySelector('#main')?.innerHTML : undefined
+    const [{ LegalPage }] = await Promise.all([import('../components/LegalPage'), initI18n(legalLang(legal))])
+    const tree = <StrictMode><LegalPage doc={legal} html={ready} /></StrictMode>
+    if (ready) { hydrateRoot(root, tree); return }
     root.replaceChildren()
     document.documentElement.classList.remove('not-public')
-    createRoot(root).render(<StrictMode><LegalPage doc={legal} /></StrictMode>)
+    createRoot(root).render(tree)
     return
   }
 

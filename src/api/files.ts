@@ -1,6 +1,5 @@
 // API клиент для /files/* — F.11 R2 attachments, 2026-05-25.
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
+import { ApiError, BASE, jsonOrError } from './http'
 export interface FilesConfig {
   enabled: boolean
   max_bytes: number
@@ -24,18 +23,6 @@ export interface FileMeta {
   uploaded_at: string
   public_url: string | null
   is_image: boolean
-}
-
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
 }
 
 export async function filesConfig(): Promise<FilesConfig> {
@@ -67,7 +54,7 @@ export async function filesPutToR2(uploadUrl: string, file: File): Promise<void>
     body: file,
   })
   if (!res.ok) {
-    throw new Error(`R2 upload failed: HTTP ${res.status}`)
+    throw new ApiError(res.status)
   }
 }
 

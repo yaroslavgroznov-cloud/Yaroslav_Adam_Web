@@ -4,18 +4,6 @@
    темах. Контраст каждой текстовой роли посчитан, минимум 4.5:1.
    ═══════════════════════════════════════════════════════════════════════ */
 .pub {
-  --paper:   var(--color-parchment);
-  --paper-2: var(--color-parchment-soft);
-  --ink:     var(--color-umber);
-  --ink-2:   var(--color-sepia-ink);                 /* 7.6:1 */
-  --head:    var(--color-house-burgundy);            /* 9.9:1 */
-  --gold:    var(--color-house-gold);                /* только линии и знаки */
-  --gold-ink: #7A6119;  /* 5.1:1; #8B6F1F на пергаменте давал 4.10 — мало для мелкого */
-  --btn:     var(--color-house-burgundy);
-  --btn-hover: var(--color-house-burgundy-print);
-  --btn-ink: var(--color-parchment);
-  --line:    color-mix(in srgb, var(--ink) 18%, transparent);
-  --ring:    var(--color-house-burgundy);
   /* Поле страницы: на широком экране держит общую колонку 81rem. */
   --gutter:  max(clamp(1.5rem, 5vw, 4.5rem), 50vw - 40.5rem);
 
@@ -28,18 +16,6 @@
   overflow-x: clip;
   font-variant-numeric: oldstyle-nums;
   -webkit-text-size-adjust: 100%;
-}
-html[data-theme='dark'] .pub {
-  --paper:   var(--color-umber-deep);
-  --paper-2: var(--color-umber-soft);
-  --ink:     var(--color-pergament-light);
-  --ink-2:   var(--color-sepia-ink-dark);            /* 7.9:1 */
-  --head:    var(--color-pergament-light);           /* бордо на умбре давал 2.1:1 */
-  --gold:    var(--color-house-gold-soft);
-  --gold-ink: var(--color-house-gold);               /* 7.4:1 */
-  --btn:     var(--color-house-burgundy-light);
-  --btn-hover: #A23440;
-  --ring:    var(--color-house-gold);
 }
 html:has(.pub) { scroll-behavior: smooth; scroll-padding-top: 1.5rem; background: var(--color-parchment); }
 html[data-theme='dark']:has(.pub) { background: var(--color-umber-deep); color-scheme: dark; }
@@ -291,4 +267,46 @@ html[data-theme='dark'] .house { background: #17100C; }
 @media (prefers-reduced-motion: reduce) {
   html:has(.pub) { scroll-behavior: auto; }
   .btn:active { transform: none; }
+}
+
+/* ── Юридические документы ── */
+.legal { padding: clamp(1.5rem, 4vw, 4rem) var(--gutter) clamp(4rem, 8vw, 7rem); font-variant-numeric: lining-nums; }
+.legal-docs { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-bottom: 2rem; }
+.legal-docs a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration-color: transparent; }
+.legal-docs a:hover { text-decoration-color: var(--gold); }
+.legal-docs a[aria-current] { color: var(--head); text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+.legal article { max-width: 44rem; overflow-wrap: break-word; }
+.legal h1 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem); line-height: 1.08; }
+.legal h2 { font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem); line-height: 1.2; margin-top: 2.75rem; }
+.legal h1 + h2 { margin-top: 0.75rem; color: var(--ink-2); }
+.legal h3 { font-size: 1.2em; margin-top: 2rem; }
+.legal h4 { font-weight: 500; margin-top: 1.5rem; }
+.legal article > * + p, .legal article > * + ul, .legal article > * + ol, .legal article > * + blockquote, .legal-table { margin-top: 1rem; }
+.legal article ul { list-style: disc; padding-left: 1.4rem; }
+.legal article ol { list-style: decimal; padding-left: 1.6rem; }
+.legal article li + li { margin-top: 0.35rem; }
+.legal strong { font-weight: 500; }
+.legal article a { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.2em; }
+.legal article hr { display: none; }
+.legal blockquote { padding: 1rem 1.25rem; background: var(--paper-2); color: var(--ink-2); }
+.legal code { font-family: inherit; font-size: 1em; }
+.legal-table { overflow-x: auto; }
+.legal-table table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.94em; line-height: 1.4; }
+.legal-table th { font-weight: 500; text-align: left; color: var(--head); }
+.legal-table th, .legal-table td { padding: 0.6rem 1.25rem 0.6rem 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.legal-toc { margin-bottom: 2.5rem; }
+.legal-toc summary { min-height: 2.75rem; display: inline-flex; align-items: center; cursor: pointer; color: var(--head); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.25em; }
+.legal-toc a { display: block; padding-block: 0.5rem; font-size: 0.94em; color: var(--ink-2); }
+.legal-toc a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); }
+@media (min-width: 70rem) {
+  .legal main { display: grid; grid-template-columns: minmax(0, 44rem) 17rem; justify-content: space-between; align-items: start; }
+  .legal-toc { grid-column: 2; grid-row: 1; position: sticky; top: 2.5rem; max-height: calc(100svh - 5rem); overflow-y: auto; }
+  .legal article { grid-column: 1; grid-row: 1; }
+}
+/* На широком экране оглавление раскрыто всегда; старый браузер оставит его сложенным. */
+@supports selector(::details-content) {
+  @media (min-width: 70rem) {
+    .legal-toc::details-content { content-visibility: visible; display: block; height: auto; }
+    .legal-toc summary { list-style: none; pointer-events: none; text-decoration: none; }
+  }
 }

@@ -1,7 +1,7 @@
 // API клиент для /put/* — окно «Путь» (06.12.2026, брат СС).
 // Тот же сервис, что у инструментов Адама: окно показывает ровно то, что Адам помнит о пути.
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
+import { go } from '../dom/nav'
+import { BASE, jsonOrError } from './http'
 export type PutStatus = 'open' | 'paused' | 'resolved' | 'abandoned'
 export type ZapisVid = 'progress' | 'prepyatstvie' | 'ozarenie' | 'reshenie' | 'sverka' | 'shag'
 
@@ -62,18 +62,6 @@ export interface PutNovyj {
   vehi?: string[]
 }
 
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
-}
-
 function send(method: string, body?: unknown): RequestInit {
   return {
     method,
@@ -126,5 +114,5 @@ export async function zapisZabyt(zapisId: number): Promise<void> {
 export const PREFILL_KEY = 'adam_prefill'
 export function govoritSAdamom(tekst: string): void {
   try { sessionStorage.setItem(PREFILL_KEY, tekst) } catch { /* private mode */ }
-  window.location.href = '/chat'
+  go('/chat')
 }

@@ -1,22 +1,12 @@
-// BuyModal -- крипто-чекаут із PricingPage.
-// F.66.3 (2026-06-18): спочатку TRC20 + card placeholder.
-// F.66.4 (2026-06-19): + TON Pay (USDT-TON Jetton) — первий метод, оптимальний
-// для Telegram-аудиторії (sub-second settlement, fee $0.0005, comment-based
-// matching). Manual-mode перший etap пілота: юзер бачить наш recipient + amount
-// + обов'язковий comment, відправляє з свого TON-гаманця (Telegram Wallet /
-// Tonkeeper / Trust Wallet). TonConnectUI-режим — друга ітерація після smoke.
-//
-// КРИТИЧНО: усі попередження про сеть і comment мають бути видимими. Помилка
-// сеті = безповоротна втрата коштів. Це наш юридичний і моральний обов'язок
-// перед користувачем.
-//
-// AuthGate: /payments/initiate потребує CF Access cookie. Якщо гість не
-// авторизований -> ловимо HTTP 401/403 і показуємо "Увійдіть, щоб
-// продовжити" з посиланням на /chat (там CF Access OTP).
-import React, { useEffect, useRef, useState } from 'react'
+// Оплата: TON Pay и USDT TRC20 (карты ждут проверки у провайдеров). Реквизиты и
+// предупреждения — дословно: криптоплатёж не вернуть. Щелчок мимо окна его не
+// закрывает, чтобы не потерять адрес и комментарий.
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { paymentInitiate } from '../api/cabinets'
+import { ApiError, errorText } from '../api/http'
+import { CopyTool, Modal } from '../dom/kit'
 import { useCurrency } from '../hooks/useCurrency'
 import { formatUsd } from '../utils/currency'
 
@@ -29,544 +19,150 @@ export interface BuyModalTarget {
   amount_usd: number
   kind: BuyKind
   cabinet_slug?: string
+  /** Обязателен для kind = cabinet_session: платёж открывает именно эту сессию. */
+  cabinet_session_id?: number
 }
 
-interface BuyModalProps {
-  target: BuyModalTarget
-  open: boolean
-  onClose: () => void
-  isDark: boolean
+interface Bill {
+  id: number
+  rows: { label: string; value: string; copy: string }[]
 }
 
-interface TrcInfo {
-  wallet: string
-  amount: string   // USDT TRC20 з 6 знаками (unique)
-  payment_id: number
+type Way = 'ton' | 'trc'
+
+// Что вернул бэкенд в next_action — по провайдерам.
+interface NextAction {
+  type?: string
+  wallet?: string
+  amount_usd?: number
+  recipient?: string
+  amount_usdt?: number
+  reference?: string
+  payment_id?: number
 }
 
-interface TonInfo {
-  recipient: string
-  amount_usdt: string   // ціла сума, USDT-TON
-  reference: string     // обов'язковий comment
-  payment_id: number
+const WAYS: { way: Way; provider: 'ton_pay' | 'crypto_trc20'; title: string; hint: string; warning: string; ask: string; how: string; critical: string; watching: string; none: string }[] = [
+  {
+    way: 'ton', provider: 'ton_pay', title: 'method_ton_title', hint: 'method_ton_hint', warning: 'ton_warning', ask: 'ton_request',
+    how: 'ton_instructions', critical: 'ton_comment_critical', watching: 'ton_polling', none: 'ton_unavailable',
+  },
+  {
+    way: 'trc', provider: 'crypto_trc20', title: 'method_crypto_title', hint: 'method_crypto_hint', warning: 'trc20_warning', ask: 'request_address',
+    how: 'crypto_instructions', critical: 'trc20_amount_critical', watching: 'crypto_polling', none: 'crypto_unavailable',
+  },
+]
+
+function billOf(way: Way, na: NextAction | null): Bill | null {
+  if (!na || na.type === 'not_configured' || na.payment_id == null) return null
+  if (way === 'ton') {
+    if (!na.recipient || na.amount_usdt == null || !na.reference) return null
+    const sum = na.amount_usdt.toFixed(2)
+    return { id: na.payment_id, rows: [
+      { label: 'ton_amount', value: `${sum} USDT-TON`, copy: sum },
+      { label: 'ton_recipient', value: na.recipient, copy: na.recipient },
+      { label: 'ton_comment', value: na.reference, copy: na.reference },
+    ] }
+  }
+  if (!na.wallet || na.amount_usd == null) return null
+  const sum = na.amount_usd.toFixed(6) // платёж узнаётся по точной сумме
+  return { id: na.payment_id, rows: [
+    { label: 'crypto_amount', value: `${sum} USDT`, copy: sum },
+    { label: 'crypto_wallet', value: na.wallet, copy: na.wallet },
+  ] }
 }
 
-export function BuyModal({ target, open, onClose, isDark }: BuyModalProps): React.ReactElement | null {
-  const { t } = useTranslation()
+export function BuyModal({ target, onClose }: { target: BuyModalTarget; onClose: () => void }): React.ReactElement {
+  const { t, i18n } = useTranslation()
   const { currency, formatLocal } = useCurrency()
-  const [busyTrc, setBusyTrc] = useState(false)
-  const [busyTon, setBusyTon] = useState(false)
-  const [errorTrc, setErrorTrc] = useState('')
-  const [errorTon, setErrorTon] = useState('')
-  const [authRequired, setAuthRequired] = useState(false)
-  const [trcInfo, setTrcInfo] = useState<TrcInfo | null>(null)
-  const [tonInfo, setTonInfo] = useState<TonInfo | null>(null)
-  const [copied, setCopied] = useState<string | null>(null)
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const [busy, setBusy] = useState<Way | null>(null)
+  const [bills, setBills] = useState<Partial<Record<Way, Bill>>>({})
+  const [errors, setErrors] = useState<Partial<Record<Way, string>>>({})
+  const [login, setLogin] = useState(false)
+  const song = target.cabinet_slug === 'songwriting'
+  const local = formatLocal(target.amount_usd)
 
-  useEffect(() => {
-    if (open) {
-      setBusyTrc(false); setBusyTon(false)
-      setErrorTrc(''); setErrorTon('')
-      setAuthRequired(false)
-      setTrcInfo(null); setTonInfo(null)
-      setCopied(null)
-    }
-  }, [open, target.id])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    dialogRef.current?.focus()
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
-
-  if (!open) return null
-
-  const bg = isDark ? 'var(--color-umber-deep)' : 'var(--color-parchment)'
-  const fg = isDark ? 'var(--color-pergament-light)' : 'var(--color-umber)'
-  const accent = isDark ? 'var(--color-terracotta-light)' : 'var(--color-terracotta)'
-  const burgundy = isDark ? 'var(--color-house-burgundy-light)' : 'var(--color-house-burgundy)'
-  const cardBorder = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.14)'
-  const warnBorder = isDark ? 'rgba(220,80,60,0.55)' : 'rgba(170,40,40,0.55)'
-  const warnBg = isDark ? 'rgba(220,80,60,0.10)' : 'rgba(170,40,40,0.06)'
-
-  const usdFmt = formatUsd(target.amount_usd)
-  const localFmt = formatLocal(target.amount_usd)
-  const isSongwriting = target.cabinet_slug === 'songwriting'
-
-  function handleAuthError(e: unknown): boolean {
-    const msg = e instanceof Error ? e.message : 'error'
-    if (msg.includes('401') || msg.includes('403') || /unauth/i.test(msg)) {
-      setAuthRequired(true)
-      return true
-    }
-    return false
-  }
-
-  async function requestTrc(): Promise<void> {
-    setBusyTrc(true); setErrorTrc(''); setAuthRequired(false); setTrcInfo(null)
+  async function ask(w: (typeof WAYS)[number]): Promise<void> {
+    setBusy(w.way)
+    setErrors((e) => ({ ...e, [w.way]: undefined }))
     try {
       const res = await paymentInitiate({
         kind: target.kind,
-        provider: 'crypto_trc20',
+        provider: w.provider,
         amount_usd: target.amount_usd,
         cabinet_slug: target.cabinet_slug,
+        cabinet_session_id: target.cabinet_session_id,
       })
-      const na = res.next_action as {
-        type?: string
-        wallet?: string
-        amount_usd?: number
-        payment_id?: number
-        message?: string
-      } | null
-      if (na?.type === 'not_configured') {
-        setErrorTrc(na.message || t('buy_modal.crypto_unavailable'))
-      } else if (na?.wallet && na.amount_usd != null && na.payment_id != null) {
-        setTrcInfo({
-          wallet: na.wallet,
-          amount: na.amount_usd.toFixed(6),
-          payment_id: na.payment_id,
-        })
-      } else {
-        setErrorTrc(t('buy_modal.crypto_unavailable'))
-      }
+      const bill = billOf(w.way, res.next_action as NextAction | null)
+      if (bill) setBills((b) => ({ ...b, [w.way]: bill }))
+      else setErrors((e) => ({ ...e, [w.way]: t(`buy_modal.${w.none}`) }))
     } catch (e) {
-      if (!handleAuthError(e)) {
-        setErrorTrc(e instanceof Error ? e.message : 'error')
-      }
+      console.error('[buy] реквизиты не получены:', e)
+      // На пороге человек ещё не вошёл: Access отвечает переадресацией (TypeError) либо 401/403.
+      const inside = window.location.pathname.startsWith('/cabinets')
+      if (!inside && (!(e instanceof ApiError) || e.status === 401 || e.status === 403)) setLogin(true)
+      else setErrors((prev) => ({ ...prev, [w.way]: errorText(e, t, i18n.language) }))
     } finally {
-      setBusyTrc(false)
+      setBusy(null)
     }
-  }
-
-  async function requestTon(): Promise<void> {
-    setBusyTon(true); setErrorTon(''); setAuthRequired(false); setTonInfo(null)
-    try {
-      const res = await paymentInitiate({
-        kind: target.kind,
-        provider: 'ton_pay',
-        amount_usd: target.amount_usd,
-        cabinet_slug: target.cabinet_slug,
-      })
-      const na = res.next_action as {
-        type?: string
-        recipient?: string
-        amount_usdt?: number
-        reference?: string
-        payment_id?: number
-        message?: string
-      } | null
-      if (na?.type === 'not_configured') {
-        setErrorTon(na.message || t('buy_modal.ton_unavailable'))
-      } else if (na?.recipient && na.amount_usdt != null && na.reference && na.payment_id != null) {
-        setTonInfo({
-          recipient: na.recipient,
-          amount_usdt: na.amount_usdt.toFixed(2),
-          reference: na.reference,
-          payment_id: na.payment_id,
-        })
-      } else {
-        setErrorTon(t('buy_modal.ton_unavailable'))
-      }
-    } catch (e) {
-      if (!handleAuthError(e)) {
-        setErrorTon(e instanceof Error ? e.message : 'error')
-      }
-    } finally {
-      setBusyTon(false)
-    }
-  }
-
-  async function copyText(text: string, what: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(what)
-      setTimeout(() => setCopied(null), 1500)
-    } catch { /* clipboard unavailable */ }
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="buy-modal-title"
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0,
-        background: 'rgba(0,0,0,0.55)', zIndex: 100,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '20px',
-      }}
-    >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-        className="font-serif"
-        style={{
-          fontFamily: 'var(--font-serif)',
-          backgroundColor: bg,
-          color: fg,
-          border: `1px solid ${cardBorder}`,
-          borderRadius: '8px',
-          padding: '24px 28px',
-          maxWidth: '520px',
-          width: '100%',
-          maxHeight: '92vh',
-          overflowY: 'auto',
-          boxShadow: '0 12px 40px rgba(0,0,0,0.35)',
-        }}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <p className="italic opacity-65" style={{ fontSize: '11px', letterSpacing: '0.3em', textTransform: 'uppercase' }}>
-            {t('buy_modal.eyebrow')}
-          </p>
-          <button
-            onClick={onClose}
-            aria-label={t('buy_modal.close')}
-            style={{
-              background: 'transparent', border: 'none', color: 'inherit',
-              fontSize: '18px', cursor: 'pointer', padding: '4px 8px', opacity: 0.7,
-            }}
-          >
-            ✕
-          </button>
-        </div>
-
-        <h2
-          id="buy-modal-title"
-          className="italic mb-1"
-          style={{ fontSize: '22px', letterSpacing: '0.03em', color: burgundy }}
-        >
-          {isSongwriting ? t('buy_modal.songwriting_title') : target.label}
-        </h2>
-        {target.hint && (
-          <p className="italic opacity-75 mb-3" style={{ fontSize: '13px', lineHeight: 1.5 }}>
-            {isSongwriting ? t('buy_modal.songwriting_hint') : target.hint}
-          </p>
-        )}
-
-        <div className="mb-4">
-          <div style={{ fontSize: '26px', letterSpacing: '0.02em' }}>{usdFmt}</div>
-          {localFmt && (
-            <div className="opacity-65" style={{ fontSize: '13px' }}>{localFmt}</div>
-          )}
-          {currency && currency !== 'USD' && (
-            <p className="italic opacity-55 mt-1" style={{ fontSize: '11px', lineHeight: 1.4 }}>
-              {t('buy_modal.rate_note')}
-            </p>
-          )}
-        </div>
-
-        {/* GLOBAL WARNING — критичне попередження про вибір методу й сеті */}
-        <div
-          className="rounded-md p-3 mb-4"
-          style={{ border: `1px solid ${warnBorder}`, backgroundColor: warnBg }}
-        >
-          <p className="italic mb-1" style={{ fontSize: '12px', fontWeight: 600, color: burgundy }}>
-            ⚠ {t('buy_modal.global_warning_title')}
-          </p>
-          <p className="italic opacity-90" style={{ fontSize: '12px', lineHeight: 1.55 }}>
-            {t('buy_modal.global_warning_body')}
-          </p>
-        </div>
-
-        {/* AUTH-required state — показуємо ОДИН раз для будь-якого методу */}
-        {authRequired && (
-          <div
-            className="rounded-md p-3 mb-3"
-            style={{ border: `1px solid ${cardBorder}` }}
-          >
-            <p className="italic mb-2" style={{ fontSize: '12px' }}>
-              {t('buy_modal.login_required')}
-            </p>
-            <a
-              href={`/chat?return=${encodeURIComponent('/pricing')}`}
-              className="italic"
-              style={{
-                display: 'inline-block',
-                padding: '8px 18px',
-                fontSize: '13px',
-                backgroundColor: accent,
-                color: isDark ? 'var(--color-umber-deep)' : 'var(--color-parchment)',
-                border: `1px solid ${accent}`,
-                borderRadius: '6px',
-                textDecoration: 'none',
-              }}
-            >
-              {t('buy_modal.login_cta')}
-            </a>
-          </div>
-        )}
-
-        {/* МЕТОД 1 — TON Pay (USDT-TON Jetton, Telegram-native) */}
-        <div
-          className="rounded-md p-4 mb-3"
-          style={{ border: `1px solid ${cardBorder}`, backgroundColor: 'rgba(0,0,0,0.025)' }}
-        >
-          <div className="flex items-baseline justify-between mb-1">
-            <p className="italic" style={{ fontSize: '13px', letterSpacing: '0.04em' }}>
-              {t('buy_modal.method_ton_title')}
-            </p>
-            <span className="italic opacity-65" style={{ fontSize: '10px', letterSpacing: '0.2em' }}>
-              {t('buy_modal.recommended')}
-            </span>
-          </div>
-          <p className="italic opacity-70 mb-2" style={{ fontSize: '12px', lineHeight: 1.5 }}>
-            {t('buy_modal.method_ton_hint')}
-          </p>
-          <p className="italic mb-3" style={{ fontSize: '11px', lineHeight: 1.5, color: burgundy }}>
-            ⚠ {t('buy_modal.ton_warning')}
-          </p>
-
-          {!tonInfo && !authRequired && (
-            <button
-              onClick={() => void requestTon()}
-              disabled={busyTon}
-              className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-              style={{
-                padding: '10px 22px',
-                fontSize: '13px',
-                backgroundColor: accent,
-                color: isDark ? 'var(--color-umber-deep)' : 'var(--color-parchment)',
-                border: `1px solid ${accent}`,
-                borderRadius: '6px',
-                letterSpacing: '0.08em',
-                cursor: busyTon ? 'wait' : 'pointer',
-                opacity: busyTon ? 0.65 : 1,
-              }}
-            >
-              {busyTon ? t('buy_modal.requesting') : t('buy_modal.ton_request')}
-            </button>
-          )}
-
-          {tonInfo && (
-            <div style={{ fontSize: '13px' }}>
-              <p className="italic opacity-80 mb-3" style={{ fontSize: '12px', lineHeight: 1.5 }}>
-                {t('buy_modal.ton_instructions')}
-              </p>
-              <CopyRow
-                labelKey="buy_modal.ton_amount"
-                value={`${tonInfo.amount_usdt} USDT-TON`}
-                copyValue={tonInfo.amount_usdt}
-                what="ton_amount"
-                copied={copied}
-                onCopy={copyText}
-                t={t}
-                emphasis
-              />
-              <CopyRow
-                labelKey="buy_modal.ton_recipient"
-                value={tonInfo.recipient}
-                copyValue={tonInfo.recipient}
-                what="ton_recipient"
-                copied={copied}
-                onCopy={copyText}
-                t={t}
-              />
-              <CopyRow
-                labelKey="buy_modal.ton_comment"
-                value={tonInfo.reference}
-                copyValue={tonInfo.reference}
-                what="ton_comment"
-                copied={copied}
-                onCopy={copyText}
-                t={t}
-                emphasis
-              />
-              <p className="italic mt-2" style={{ fontSize: '11px', lineHeight: 1.5, color: burgundy }}>
-                ⚠ {t('buy_modal.ton_comment_critical')}
-              </p>
-              <p className="italic opacity-65 mt-2" style={{ fontSize: '11px', lineHeight: 1.5 }}>
-                {t('buy_modal.ton_polling', { id: tonInfo.payment_id })}
-              </p>
-            </div>
-          )}
-
-          {errorTon && (
-            <p className="italic mt-3" style={{ fontSize: '12px', color: burgundy }}>
-              {errorTon}
-            </p>
-          )}
-        </div>
-
-        {/* МЕТОД 2 — USDT TRC20 (legacy, для не-Telegram криптоюзерів) */}
-        <div
-          className="rounded-md p-4 mb-3"
-          style={{ border: `1px solid ${cardBorder}`, backgroundColor: 'rgba(0,0,0,0.025)' }}
-        >
-          <p className="italic mb-1" style={{ fontSize: '13px', letterSpacing: '0.04em' }}>
-            {t('buy_modal.method_crypto_title')}
-          </p>
-          <p className="italic opacity-70 mb-2" style={{ fontSize: '12px', lineHeight: 1.5 }}>
-            {t('buy_modal.method_crypto_hint')}
-          </p>
-          <p className="italic mb-3" style={{ fontSize: '11px', lineHeight: 1.5, color: burgundy }}>
-            ⚠ {t('buy_modal.trc20_warning')}
-          </p>
-
-          {!trcInfo && !authRequired && (
-            <button
-              onClick={() => void requestTrc()}
-              disabled={busyTrc}
-              className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-              style={{
-                padding: '10px 22px',
-                fontSize: '13px',
-                backgroundColor: 'transparent',
-                color: 'inherit',
-                border: `1px solid ${accent}`,
-                borderRadius: '6px',
-                letterSpacing: '0.08em',
-                cursor: busyTrc ? 'wait' : 'pointer',
-                opacity: busyTrc ? 0.65 : 1,
-              }}
-            >
-              {busyTrc ? t('buy_modal.requesting') : t('buy_modal.request_address')}
-            </button>
-          )}
-
-          {trcInfo && (
-            <div style={{ fontSize: '13px' }}>
-              <p className="italic opacity-80 mb-3" style={{ fontSize: '12px', lineHeight: 1.5 }}>
-                {t('buy_modal.crypto_instructions')}
-              </p>
-              <CopyRow
-                labelKey="buy_modal.crypto_amount"
-                value={`${trcInfo.amount} USDT`}
-                copyValue={trcInfo.amount}
-                what="trc_amount"
-                copied={copied}
-                onCopy={copyText}
-                t={t}
-                emphasis
-              />
-              <CopyRow
-                labelKey="buy_modal.crypto_wallet"
-                value={trcInfo.wallet}
-                copyValue={trcInfo.wallet}
-                what="trc_wallet"
-                copied={copied}
-                onCopy={copyText}
-                t={t}
-              />
-              <p className="italic mt-2" style={{ fontSize: '11px', lineHeight: 1.5, color: burgundy }}>
-                ⚠ {t('buy_modal.trc20_amount_critical')}
-              </p>
-              <p className="italic opacity-65 mt-2" style={{ fontSize: '11px', lineHeight: 1.5 }}>
-                {t('buy_modal.crypto_polling', { id: trcInfo.payment_id })}
-              </p>
-            </div>
-          )}
-
-          {errorTrc && (
-            <p className="italic mt-3" style={{ fontSize: '12px', color: burgundy }}>
-              {errorTrc}
-            </p>
-          )}
-        </div>
-
-        {/* МЕТОД 3 — картки (заглушка) */}
-        <div
-          className="rounded-md p-4"
-          style={{ border: `1px dashed ${cardBorder}`, opacity: 0.7 }}
-        >
-          <p className="italic mb-1" style={{ fontSize: '13px', letterSpacing: '0.04em' }}>
-            {t('buy_modal.method_card_title')}
-          </p>
-          <p className="italic opacity-75" style={{ fontSize: '12px', lineHeight: 1.5 }}>
-            {t('buy_modal.method_card_soon')}
-          </p>
-        </div>
-
-        {/* Songwriting: after payment info shown, link to /songs/new */}
-        {isSongwriting && (tonInfo !== null || trcInfo !== null) && (
-          <div className="rounded-md p-3 mt-3 text-center" style={{ border: `1px solid ${cardBorder}` }}>
-            <p className="italic mb-2" style={{ fontSize: '12px', lineHeight: 1.5 }}>
-              {t('buy_modal.songwriting_after_pay_hint')}
-            </p>
-            <a
-              href="/songs/new"
-              className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-              style={{
-                display: 'inline-block',
-                padding: '8px 18px',
-                fontSize: '13px',
-                backgroundColor: burgundy,
-                color: 'var(--color-parchment)',
-                border: `1px solid ${burgundy}`,
-                borderRadius: '6px',
-                textDecoration: 'none',
-                letterSpacing: '0.06em',
-              }}
-            >
-              {t('buy_modal.songwriting_cta_new')}
-            </a>
-          </div>
-        )}
-
-        {/* Footer — refund link */}
-        <p className="italic opacity-55 mt-4 text-center" style={{ fontSize: '11px', lineHeight: 1.5 }}>
-          <a
-            href="/refund"
-            style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}
-          >
-            {t('buy_modal.refund_link')}
-          </a>
-        </p>
+    <Modal title={song ? t('buy_modal.songwriting_title') : target.label} onClose={onClose} wide keep>
+      <div>
+        {target.hint && <p className="muted">{song ? t('buy_modal.songwriting_hint') : target.hint}</p>}
+        <p className="num" style={{ fontSize: '1.75rem', lineHeight: 1.3 }}>{formatUsd(target.amount_usd)}</p>
+        {local && <p className="muted num">{local}</p>}
+        {currency && currency !== 'USD' && <p className="muted">{t('buy_modal.rate_note')}</p>}
       </div>
-    </div>
-  )
-}
-
-// ---------- Helpers ----------
-
-interface CopyRowProps {
-  labelKey: string
-  value: string
-  copyValue: string
-  what: string
-  copied: string | null
-  onCopy: (text: string, what: string) => Promise<void>
-  t: (key: string) => string
-  emphasis?: boolean
-}
-
-function CopyRow(p: CopyRowProps): React.ReactElement {
-  return (
-    <div className="mb-2 flex items-baseline gap-2 flex-wrap">
-      <span className="opacity-60" style={{ fontSize: '12px' }}>
-        {p.t(p.labelKey)}:
-      </span>
-      <code
-        style={{
-          fontSize: p.emphasis ? '15px' : '12px',
-          fontWeight: p.emphasis ? 600 : 400,
-          wordBreak: 'break-all',
-        }}
-      >
-        {p.value}
-      </code>
-      <button
-        onClick={() => void p.onCopy(p.copyValue, p.what)}
-        className="italic"
-        style={{
-          fontSize: '11px',
-          background: 'transparent',
-          border: '1px solid currentColor',
-          color: 'inherit',
-          borderRadius: '4px',
-          padding: '2px 8px',
-          cursor: 'pointer',
-        }}
-      >
-        {p.copied === p.what ? p.t('buy_modal.copied') : p.t('buy_modal.copy')}
-      </button>
-    </div>
+      <div className="warn">
+        <p><strong>{t('buy_modal.global_warning_title')}</strong></p>
+        <p>{t('buy_modal.global_warning_body')}</p>
+      </div>
+      {login && (
+        <div className="note" role="alert">
+          <p>{t('buy_modal.login_required')}</p>
+          <a className="btn btn--small" style={{ marginTop: '0.6rem' }} href={`/chat?return=${encodeURIComponent(window.location.pathname)}`}>{t('buy_modal.login_cta')}</a>
+        </div>
+      )}
+      <div>
+        {WAYS.map((w) => {
+          const bill = bills[w.way]
+          return (
+            <section key={w.way} className="pay-way">
+              <h3>{t(`buy_modal.${w.title}`)}{w.way === 'ton' && <small>{t('buy_modal.recommended')}</small>}</h3>
+              {!bill && <p className="muted">{t(`buy_modal.${w.hint}`)}</p>}
+              <p className="bad">{t(`buy_modal.${w.warning}`)}</p>
+              {bill ? (
+                <>
+                  <p>{t(`buy_modal.${w.how}`)}</p>
+                  {bill.rows.map((r) => (
+                    <div key={r.label} className="copy">
+                      <span>{t(`buy_modal.${r.label}`)}</span>
+                      <code>{r.value}</code>
+                      <CopyTool text={r.copy} label={`${t('chat.copy')}: ${t(`buy_modal.${r.label}`)}`} withText />
+                    </div>
+                  ))}
+                  <p className="bad">{t(`buy_modal.${w.critical}`)}</p>
+                  <p className="muted" role="status">{t(`buy_modal.${w.watching}`, { id: bill.id })}</p>
+                </>
+              ) : !login && (
+                <button type="button" className="btn btn--quiet btn--small" disabled={busy !== null} onClick={() => void ask(w)}>
+                  {t(`buy_modal.${busy === w.way ? 'requesting' : w.ask}`)}
+                </button>
+              )}
+              {errors[w.way] && <p className="warn" role="alert">{errors[w.way]}</p>}
+            </section>
+          )
+        })}
+        <section className="pay-way">
+          <h3>{t('buy_modal.method_card_title')}</h3>
+          <p className="muted">{t('buy_modal.method_card_soon')}</p>
+        </section>
+      </div>
+      {song && (bills.ton || bills.trc) && (
+        <p className="note">{t('buy_modal.songwriting_after_pay_hint')} <a className="link" href="/songs/new">{t('ui.compose_song')}</a></p>
+      )}
+      <p><a className="link" href={['ru', 'uk'].includes(i18n.language) ? '/refund' : '/refund-en'} target="_blank" rel="noreferrer">{t('buy_modal.refund_link')}</a></p>
+    </Modal>
   )
 }

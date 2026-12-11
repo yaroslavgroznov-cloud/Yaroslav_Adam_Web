@@ -3,8 +3,9 @@
 // Что держим:
 //  - цены показываются в USD + орієнтовно в локальной валюте (CurrencyPicker);
 //  - тарифные кнопки открывают BuyModal, кабинеты ведут на /chat?cabinet=<slug>;
-//  - «Тема» — подписка на ОДИН кабинет (29.09.2026): абстрактный slug 'topic'
-//    бэкенд не продаёт (404), поэтому кнопка ведёт к списку кабинетов.
+//  - «Тема» — подписка на ОДИН кабинет (29.09.2026), «Сессия» — один разговор в нём:
+//    и то и другое бэкенд продаёт вместе с кабинетом, поэтому кнопка ведёт к списку.
+//    Прежний «topup» клал деньги на кошелёк, которым в Доме пока нечего оплатить.
 // Список кабинетов рисуется из словаря сразу; каталог API уточняет цены и
 // доступность. Отказ API не прячет цены, а называется строкой.
 import React, { lazy, Suspense, useEffect, useState } from 'react'
@@ -12,7 +13,6 @@ import { useTranslation } from 'react-i18next'
 
 import { cabinetsPublic, type PublicCabinet } from '../api/cabinets'
 import { useCurrency } from '../hooks/useCurrency'
-import { useDarkMode } from '../hooks/useDarkMode'
 import { useHydrated } from '../hooks/useHydrated'
 import { CABINET_GROUPS, CLOSED_CABINETS } from '../public/catalog'
 import type { PublicLang } from '../public/paths'
@@ -31,25 +31,23 @@ interface Tier {
   who: string
   usd: number
   perks: string[]
-  kind: BuyModalTarget['kind']
-  slug: string
 }
 
 const TIERS: Tier[] = [
   {
-    id: 'session', key: 'session', who: 'home.who_session', usd: SESSION_USD, kind: 'topup', slug: 'session_topup',
+    id: 'session', key: 'session', who: 'home.who_session', usd: SESSION_USD,
     perks: ['tiers.session_perks_l1', 'tiers.session_perks_l2', 'tiers.session_perks_l3'],
   },
   {
-    id: 'topic', key: 'topic', who: 'home.who_topic', usd: 14.99, kind: 'subscription', slug: 'topic',
+    id: 'topic', key: 'topic', who: 'home.who_topic', usd: 14.99,
     perks: ['home.step2_p', 'tiers.topic_coming_soon_note'],
   },
   {
-    id: 'all_access', key: 'all', who: 'home.who_all', usd: 24.99, kind: 'subscription', slug: 'all_access',
+    id: 'all_access', key: 'all', who: 'home.who_all', usd: 24.99,
     perks: ['tiers.all_perks_l1', 'tiers.all_perks_l2', 'tiers.all_perks_l3'],
   },
   {
-    id: 'x_tier', key: 'x', who: 'tiers.x_subtitle', usd: 99, kind: 'subscription', slug: 'x_tier',
+    id: 'x_tier', key: 'x', who: 'tiers.x_subtitle', usd: 99,
     perks: ['tiers.x_perks_l1', 'tiers.x_perks_l2', 'tiers.x_perks_l3', 'tiers.x_perks_l4', 'tiers.x_perks_l5'],
   },
 ]
@@ -59,7 +57,6 @@ const FAQ = ['voice', 'x_vs_all', 'video', 'payment', 'family']
 export function PricingPage({ lang }: { lang: PublicLang }): React.ReactElement {
   const { t } = useTranslation()
   const hydrated = useHydrated()
-  const { isDark } = useDarkMode()
   const { currency, defaultCurrency, formatLocal } = useCurrency()
   const [catalog, setCatalog] = useState<PublicCabinet[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -84,13 +81,13 @@ export function PricingPage({ lang }: { lang: PublicLang }): React.ReactElement 
   const inCatalog = (slug: string): boolean => !catalog || catalog.some((c) => c.slug === slug)
 
   const choose = (tier: Tier): void => {
-    if (tier.id === 'topic') {
+    if (tier.id === 'topic' || tier.id === 'session') {
       document.getElementById('cabinets')?.scrollIntoView()
       return
     }
     setBuy({
       id: tier.id, label: t(`tiers.${tier.key}_title`), hint: t(tier.who),
-      amount_usd: tier.usd, kind: tier.kind, cabinet_slug: tier.slug,
+      amount_usd: tier.usd, kind: 'subscription', cabinet_slug: tier.id,
     })
   }
 
@@ -216,7 +213,7 @@ export function PricingPage({ lang }: { lang: PublicLang }): React.ReactElement 
 
       {buy && (
         <Suspense fallback={null}>
-          <BuyModal target={buy} open onClose={() => setBuy(null)} isDark={isDark} />
+          <BuyModal target={buy} onClose={() => setBuy(null)} />
         </Suspense>
       )}
     </Shell>

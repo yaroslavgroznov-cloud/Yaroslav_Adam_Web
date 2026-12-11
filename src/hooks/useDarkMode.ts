@@ -34,6 +34,8 @@ function effectiveIsDark(pref: DarkModePref): boolean {
 // index.html (иначе ночью страница вспыхивает белым), дальше ведёт этот хук.
 function applyTheme(isDark: boolean): void {
   document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
+  // Полоса браузера и статус-бар телефона — в цвет бумаги.
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark ? '#1F1611' : '#F4EDDF')
 }
 
 export function useDarkMode(): {

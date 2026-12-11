@@ -27,6 +27,11 @@ export function useModalShell(
   const ref = useRef<HTMLElement | null>(null)
   const vernutFokus = useRef<HTMLElement | null>(null)
 
+  // Обработчик приходит новым на каждый рендер; держим его в ref, иначе панель
+  // заново перехватывала бы фокус при каждой букве, набранной внутри неё.
+  const zakryt = useRef(onClose)
+  useEffect(() => { zakryt.current = onClose })
+
   useEffect(() => {
     if (!open) return
     vernutFokus.current = document.activeElement as HTMLElement | null
@@ -39,13 +44,13 @@ export function useModalShell(
     const uzel = ref.current
     // Фокус внутрь. tabIndex={-1} на панели делает её саму принимающей фокус —
     // это верно, когда внутри ещё ничего не отрисовано (список грузится).
-    const pervyi = uzel?.querySelector<HTMLElement>(FOKUSIRUEMYE)
+    const pervyi = uzel?.querySelector<HTMLElement>('[data-first]') ?? uzel?.querySelector<HTMLElement>(FOKUSIRUEMYE)
     ;(pervyi ?? uzel)?.focus?.()
 
     function onKey(e: KeyboardEvent): void {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose()
+        zakryt.current()
         return
       }
       if (e.key !== 'Tab' || !uzel) return
@@ -69,7 +74,7 @@ export function useModalShell(
       // пользователь после закрытия панели оказывается неизвестно где.
       vernutFokus.current?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   return ref
 }

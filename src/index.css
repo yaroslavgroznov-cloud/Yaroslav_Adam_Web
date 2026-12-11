@@ -35,12 +35,47 @@
   --color-house-gold-deep-dark:  #C9A227;  /* в dark mode возвращаемся к яркому золоту */
   --color-sepia-ink:             #5C4633;  /* warm sepia — lead-цитаты на пергаменте */
   --color-sepia-ink-dark:        #C4A98B;  /* light sepia для dark mode */
-  --font-serif: "EB Garamond", Georgia, serif;
+  --font-serif: "EB Garamond", Georgia, "Noto Serif", "Noto Serif Hebrew", "Noto Serif Devanagari",
+    "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Times New Roman", serif;
 }
 
+/* ═══ РОЛИ ЦВЕТОВ — одни на весь Дом, порог и внутренние страницы (11.12.2026) ═══
+   Палитра — @theme выше. Текст берёт только --ink, --ink-2, --head, --gold-ink,
+   --bad: у каждой контраст к --paper и --paper-2 посчитан, минимум 4.5:1. */
 :root {
-  --background: #FAF9F6;
-  --foreground: #1A1A1A;
+  --paper:   var(--color-parchment);
+  --paper-2: var(--color-parchment-soft);
+  --ink:     var(--color-umber);
+  --ink-2:   var(--color-sepia-ink);                 /* 7.6:1 */
+  --head:    var(--color-house-burgundy);            /* 9.9:1 */
+  --gold:    var(--color-house-gold);                /* только линии и знаки */
+  --gold-ink: #7A6119;  /* 5.1:1; #8B6F1F на пергаменте давал 4.10 — мало для мелкого */
+  --btn:     var(--color-house-burgundy);
+  --btn-hover: var(--color-house-burgundy-print);
+  --btn-ink: var(--color-parchment);
+  --line:    color-mix(in srgb, var(--ink) 18%, transparent);
+  --ring:    var(--color-house-burgundy);
+  --hover:   color-mix(in srgb, var(--gold) 14%, transparent);
+  --chosen:  color-mix(in srgb, var(--gold) 24%, transparent);
+  --bad:     #8E2A1B;                                /* отказ и ошибка */
+  --shade:   rgba(31, 22, 17, 0.5);
+}
+html[data-theme='dark'] {
+  --paper:   var(--color-umber-deep);
+  --paper-2: var(--color-umber-soft);
+  --ink:     var(--color-pergament-light);
+  --ink-2:   var(--color-sepia-ink-dark);            /* 7.9:1 */
+  --head:    var(--color-pergament-light);           /* бордо на умбре давал 2.1:1 */
+  --gold:    var(--color-house-gold-soft);
+  --gold-ink: var(--color-house-gold);               /* 7.4:1 */
+  --btn:     var(--color-house-burgundy-light);
+  --btn-hover: #A23440;
+  --ring:    var(--color-house-gold);
+  --hover:   color-mix(in srgb, var(--gold) 16%, transparent);
+  --chosen:  color-mix(in srgb, var(--gold) 28%, transparent);
+  --bad:     #EBA28E;
+  --shade:   rgba(10, 6, 4, 0.66);
+  color-scheme: dark;
 }
 
 html, body, #root {
@@ -49,37 +84,9 @@ html, body, #root {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-}
-
-.dom-input::placeholder {
-  font-style: italic;
-  opacity: 0.6;
-  color: var(--color-muted-warm);
-}
-
-.dom-input-dark::placeholder {
-  color: #998468;
-}
-
-.btn-send-day:hover:not(:disabled) {
-  background-color: var(--color-terracotta-dark);
-}
-
-.btn-send-night:hover:not(:disabled) {
-  background-color: var(--color-terracotta);
-}
-
-/* Анимация bounce для typing indicator */
-@keyframes adam-bounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-  40%           { transform: translateY(-4px); opacity: 1; }
-}
-.adam-bounce {
-  display: inline-block;
-  animation: adam-bounce 1.4s infinite ease-in-out both;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
 }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -98,145 +105,6 @@ body {
   --dur-med:    280ms;
   --dur-slow:   520ms;
   --dur-reveal: 900ms;
-}
-
-/* Scroll reveal — JS добавляет .is-visible при попадании в viewport */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity var(--dur-reveal) var(--ease-out),
-    transform var(--dur-reveal) var(--ease-out);
-  will-change: opacity, transform;
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.reveal--left  { transform: translateX(-24px); }
-.reveal--left.is-visible  { transform: translateX(0); }
-
-.reveal--right { transform: translateX(24px); }
-.reveal--right.is-visible { transform: translateX(0); }
-
-.reveal--scale { transform: scale(0.96); }
-.reveal--scale.is-visible { transform: scale(1); }
-
-.reveal[data-reveal-delay="60"]  { transition-delay:  60ms; }
-.reveal[data-reveal-delay="120"] { transition-delay: 120ms; }
-.reveal[data-reveal-delay="180"] { transition-delay: 180ms; }
-.reveal[data-reveal-delay="240"] { transition-delay: 240ms; }
-.reveal[data-reveal-delay="300"] { transition-delay: 300ms; }
-.reveal[data-reveal-delay="400"] { transition-delay: 400ms; }
-.reveal[data-reveal-delay="500"] { transition-delay: 500ms; }
-
-/* Hero stagger — для landing/cabinets/etc. */
-.stagger-parent .stagger-1,
-.stagger-parent .stagger-2,
-.stagger-parent .stagger-3,
-.stagger-parent .stagger-4,
-.stagger-parent .stagger-5 {
-  opacity: 0;
-  transform: translateY(14px);
-  animation: stagger-rise var(--dur-slow) var(--ease-out) forwards;
-  will-change: opacity, transform;
-}
-.stagger-parent .stagger-1 { animation-delay:   0ms; }
-.stagger-parent .stagger-2 { animation-delay:  90ms; }
-.stagger-parent .stagger-3 { animation-delay: 180ms; }
-.stagger-parent .stagger-4 { animation-delay: 280ms; }
-.stagger-parent .stagger-5 { animation-delay: 380ms; }
-
-@keyframes stagger-rise {
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Hover lift — для тарифных карт, кабинетов и тайлов */
-.card-lift {
-  transition:
-    transform var(--dur-med) var(--ease-out),
-    box-shadow var(--dur-med) var(--ease-out),
-    border-color var(--dur-med) var(--ease-out);
-  will-change: transform;
-}
-@media (hover: hover) and (pointer: fine) {
-  .card-lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 40px -22px rgba(42, 31, 21, 0.35);
-  }
-}
-
-/* Tap feedback на CTA-кнопки */
-.cta-tap {
-  transition: transform var(--dur-tap) var(--ease-out);
-}
-.cta-tap:active {
-  transform: scale(0.97);
-}
-
-/* House-link underline grow */
-.house-link {
-  position: relative;
-  text-decoration: none;
-  color: inherit;
-  background-image: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--color-house-gold-deep) 70%, transparent),
-    color-mix(in srgb, var(--color-house-gold-deep) 70%, transparent)
-  );
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0 1px;
-  transition: background-size var(--dur-med) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .house-link:hover {
-    background-size: 100% 1px;
-  }
-}
-
-/* Crest glow — для герба Hero в LandingPage. Idle breathing 8s + hover. */
-.crest-glow {
-  display: inline-block;
-  transition:
-    transform var(--dur-med) var(--ease-emil),
-    filter    var(--dur-med) var(--ease-out);
-  will-change: transform, filter;
-  filter: drop-shadow(0 6px 18px rgba(201, 162, 39, 0.16));
-  animation: crest-breathe 8s var(--ease-in-out) infinite;
-  transform-origin: center;
-}
-
-@keyframes crest-breathe {
-  0%, 100% { transform: scale(1)     rotate(0deg); }
-  50%      { transform: scale(1.018) rotate(-0.4deg); }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .crest-glow:hover {
-    transform: scale(1.06) rotate(0.6deg);
-    filter:
-      drop-shadow(0 10px 28px rgba(201, 162, 39, 0.42))
-      drop-shadow(0 0 14px rgba(201, 162, 39, 0.18))
-      brightness(1.05);
-    animation-play-state: paused;
-  }
-}
-
-.crest-glow:active {
-  transform: scale(0.985);
-}
-
-/* «✦» divider star — медленное мерцание-вращение, тихое присутствие */
-.divider-star {
-  display: inline-block;
-  animation: divider-star-pulse 6s var(--ease-in-out) infinite;
-  transform-origin: center;
-}
-@keyframes divider-star-pulse {
-  0%, 100% { opacity: 0.55; transform: scale(1)    rotate(0deg); }
-  50%      { opacity: 0.9;  transform: scale(1.18) rotate(180deg); }
 }
 
 /* PageFrame: отступы рамки. Вырез и жестовая полоса телефона учтены. */
@@ -282,337 +150,13 @@ body {
   }
 }
 
-/* Reduced-motion respect */
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .stagger-parent .stagger-1,
-  .stagger-parent .stagger-2,
-  .stagger-parent .stagger-3,
-  .stagger-parent .stagger-4,
-  .stagger-parent .stagger-5 {
-    transform: none !important;
-    animation: none !important;
-    transition: opacity var(--dur-fast) var(--ease-out) !important;
-    opacity: 1 !important;
-  }
-
-  .card-lift:hover,
-  .crest-glow:hover,
-  .cta-tap:active {
-    transform: none;
-  }
-
-  .crest-glow,
-  .divider-star,
-  .page-frame-corner {
-    animation: none;
-  }
+  .page-frame-corner { animation: none; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   ДИАЛОГОВОЕ ОКНО АДАМА — левая колонка и история чатов (13.09.2026)
-
-   Слово Творца: «собери интерфейс по лучшим мировым аналогам и правилам».
-   Значения взяты из канона Дома (длительности, кривые, палитра выше в этом
-   файле), а не из чужих систем: у Дома засечковый шрифт, тёплая палитра и
-   6px радиус — серо-синий ChatGPT здесь был бы потерей лица.
-   ═══════════════════════════════════════════════════════════════════════ */
-
-/* ФОКУС С КЛАВИАТУРЫ. До этой правки понятия «фокус-кольцо» у Дома не было
-   вовсе: `outline-none` стоял в 20+ местах, замены не было ни одной — и
-   клавиатурный обход шёл вслепую. Цвет кольца переключается по теме, потому
-   что тема живёт в JS (useDarkMode), а не классом на <html>:
-   днём терракота даёт 7.17:1 к фону колонки, ночью золото — 7.35:1.
-   Единый цвет на обе темы проваливается на активном фоне — проверено счётом. */
-:where(a, button, select, input, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--ring, var(--color-terracotta));
+/* Кольцо фокуса с клавиатуры — одно на весь Дом, цвет ведёт тема. */
+:where(a, button, select, input, textarea, summary, audio, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* ПУНКТ ЛЕВОЙ КОЛОНКИ.
-   Наведение — ФОНОМ, а не прозрачностью. Прежний код ставил
-   `hover:opacity-100` классом и `opacity` инлайном: инлайн побеждает, и
-   наведение не срабатывало НИКОГДА. Вдобавок transition-colors прозрачность
-   не анимирует. */
-.side-item {
-  min-height: 40px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-tap) var(--ease-out);
-}
-.side-item:hover:not(:disabled) { background-color: var(--side-hover); }
-.side-item:active:not(:disabled) {
-  background-color: var(--side-press);
-  transform: scale(0.985);
-}
-.side-item[data-active='1'] {
-  background-color: var(--side-active);
-  /* Второй признак активного, помимо цвета: фон активного отличается от
-     фона колонки всего на несколько процентов яркости, и признак только
-     цветом нарушает WCAG 1.4.1. Засечка слева — голос Дома и второй сигнал. */
-  box-shadow: inset 3px 0 0 var(--side-mark);
-}
-.side-item:disabled { opacity: 0.55; cursor: default; }
-.side-item--primary { min-height: 44px; }
-.side-item--primary:hover { background-color: var(--side-primary-hover) !important; }
-.side-item--primary:active { transform: scale(0.97); }
-/* У залитой кнопки outline лёг бы на терракоту (1.6:1 — невидим): выносим
-   кольцо двойной тенью на фон колонки. */
-.side-item--primary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--side-bg), 0 0 0 4px var(--ring);
-}
-
-/* ПОДПИСЬ СВЁРНУТОЙ КОЛОНКИ. У контейнера групп `overflow-y: auto`, поэтому
-   вторая ось вычисляется в `auto` и любой absolute-тултип будет обрезан по
-   краю колонки. Отсюда `fixed` и координата от JS. */
-.side-tip::after {
-  content: attr(data-tip);
-  position: fixed;
-  top: var(--tip-y, 0);
-  left: 68px;
-  transform: translateY(-50%) translateX(-4px);
-  padding: 5px 9px;
-  border-radius: 6px;
-  font: italic 12px/1.3 var(--font-serif);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  background: var(--tip-bg);
-  color: var(--tip-fg);
-  border: 1px solid var(--tip-border);
-  box-shadow: 0 8px 20px -10px rgba(42, 31, 21, 0.45);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 60;
-  transition: opacity var(--dur-fast) var(--ease-out),
-              transform var(--dur-fast) var(--ease-out);
-}
-.side-tip:hover::after,
-.side-tip:focus-visible::after {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
-
-/* ШИРИНА КОЛОНКИ. 280 мс и кривая ящика — у Дома она была заведена
-   (`--ease-drawer`) и не использовалась нигде. */
-.side-col { transition: width var(--dur-med) var(--ease-drawer); }
-
-/* КАРТОЧКА БЕСЕДЫ В ИСТОРИИ. Наведения у неё не было вовсе. */
-.hist-card {
-  border-radius: 6px;
-  border: 1px solid transparent;
-  transition: background-color var(--dur-fast) var(--ease-out),
-              box-shadow var(--dur-fast) var(--ease-out),
-              transform var(--dur-tap) var(--ease-out);
-}
-.hist-card:hover { background-color: var(--side-hover); }
-.hist-card:active { transform: scale(0.99); }
-.hist-card[data-active='1'] {
-  background-color: var(--side-active);
-  box-shadow: inset 3px 0 0 var(--side-mark);
-}
-/* Превью — две строки. В одну «Расскажи, как…» неотличимо от «Расскажи, что…» */
-.hist-preview {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-wrap: balance;
-  width: fit-content;
-  max-width: 100%;
-}
-/* Надзаголовок группы липнет: у Творца 17 бесед, прокрутка теряет контекст. */
-.hist-group-title {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--hist-bg);
-  padding-block: 6px;
-}
-
-/* ВЫДВИЖНАЯ ПАНЕЛЬ. */
-@keyframes drawer-in-left  { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-@keyframes drawer-in-right { from { transform: translateX(100%);  } to { transform: translateX(0); } }
-@keyframes scrim-in        { from { opacity: 0; } to { opacity: 1; } }
-.drawer-left  { animation: drawer-in-left  var(--dur-med) var(--ease-drawer) both; }
-.drawer-right { animation: drawer-in-right var(--dur-med) var(--ease-drawer) both; }
-.drawer-scrim { animation: scrim-in var(--dur-fast) var(--ease-out) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .drawer-left, .drawer-right, .drawer-scrim { animation: none !important; }
-  .side-col { transition: none !important; }
-  .side-item, .hist-card {
-    transition: background-color var(--dur-fast) linear !important;
-  }
-  .side-item:active, .hist-card:active, .side-item--primary:active { transform: none !important; }
-  .side-tip::after {
-    transition: opacity var(--dur-fast) linear !important;
-    transform: translateY(-50%) !important;
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────────────
-   Окно Адама по принципу больших моделей (29.09.2026, слово Творца).
-   Цвета приходят переменными --md-* из MessageBubble — там же день/ночь.
-   ───────────────────────────────────────────────────────────────────── */
-.adam-md {
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-.adam-md > :first-child { margin-top: 0; }
-.adam-md > :last-child { margin-bottom: 0; }
-.adam-md p { margin: 0 0 0.85em; }
-.adam-md strong { font-weight: 600; color: var(--md-accent); }
-.adam-md em { font-style: italic; }
-.adam-md h1, .adam-md h2, .adam-md h3, .adam-md h4 {
-  font-weight: 600; line-height: 1.3; color: var(--md-accent);
-  margin: 1.2em 0 0.5em;
-}
-.adam-md h1 { font-size: 1.45em; }
-.adam-md h2 { font-size: 1.3em; }
-.adam-md h3 { font-size: 1.15em; }
-.adam-md h4 { font-size: 1.05em; }
-.adam-md ul, .adam-md ol { margin: 0 0 0.85em; padding-left: 1.5em; }
-.adam-md ul { list-style: disc; }
-.adam-md ol { list-style: decimal; }
-.adam-md li { margin: 0.25em 0; }
-.adam-md li > p { margin: 0.2em 0; }
-.adam-md li::marker { color: var(--md-muted); }
-.adam-md a { color: var(--md-accent); text-decoration: underline; text-underline-offset: 3px; }
-.adam-md blockquote {
-  margin: 0 0 0.85em; padding: 0.1em 0 0.1em 1em;
-  border-left: 3px solid var(--md-rule); color: var(--md-muted); font-style: italic;
-}
-.adam-md hr { border: 0; border-top: 1px solid var(--md-rule); margin: 1.4em 0; }
-.adam-md :not(pre) > code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.86em; padding: 0.12em 0.4em; border-radius: 5px;
-  background: var(--md-code-bg);
-}
-.adam-md-code {
-  margin: 0 0 1em; border: 1px solid var(--md-rule); border-radius: 10px;
-  overflow: hidden; background: var(--md-code-bg);
-}
-.adam-md-code-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 2px 6px 2px 12px; font-size: 12px; color: var(--md-muted);
-  border-bottom: 1px solid var(--md-rule);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.adam-md-code pre {
-  margin: 0; padding: 12px 14px; overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.84em; line-height: 1.55;
-}
-.adam-md-table { overflow-x: auto; margin: 0 0 1em; }
-.adam-md table { border-collapse: collapse; font-size: 0.95em; min-width: 50%; }
-.adam-md th, .adam-md td { border: 1px solid var(--md-rule); padding: 6px 10px; text-align: left; vertical-align: top; }
-.adam-md th { font-weight: 600; background: var(--md-code-bg); }
-
-/* Панель действий под сообщением */
-.adam-act {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 30px; min-width: 30px; padding: 0 7px; justify-content: center;
-  border-radius: 8px; border: 0; background: transparent; cursor: pointer;
-  color: var(--md-muted); font-size: 13px; font-family: inherit;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.adam-act:hover:not(:disabled) { background: var(--md-hover); color: var(--md-ink); }
-.adam-act:disabled { opacity: 0.35; cursor: default; }
-.adam-msg-actions { transition: opacity var(--dur-fast) var(--ease-out); }
-@media (hover: hover) and (pointer: fine) {
-  .adam-msg .adam-msg-actions:not(.is-pinned) { opacity: 0; }
-  .adam-msg:hover .adam-msg-actions,
-  .adam-msg .adam-msg-actions:focus-within { opacity: 1; }
-}
-
-/* Поле ввода — одна карточка, как у больших окон */
-.adam-composer {
-  border: 1px solid var(--composer-border);
-  border-radius: 18px;
-  background: var(--composer-bg);
-  box-shadow: 0 1px 2px rgba(31, 22, 17, 0.06), 0 6px 24px rgba(31, 22, 17, 0.06);
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-}
-.adam-composer:focus-within {
-  border-color: var(--composer-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--composer-focus) 18%, transparent), 0 6px 24px rgba(31, 22, 17, 0.08);
-}
-.adam-composer textarea { background: transparent; border: 0; outline: none; box-shadow: none; }
-.adam-composer textarea:focus-visible { outline: none; }
-
-/* Шапка окна Адама в одну строку (01.10.2026): герб, имя, девиз, комната.
-   Раньше девиз и выбор комнаты жили отдельной подшапкой и вместе с гербом в
-   90 px отнимали у окна ответа ~200 px высоты; теперь шапка ~76 px. */
-.adam-header {
-  background: linear-gradient(to bottom, var(--hdr-bg-top), var(--hdr-bg-bottom));
-  border-bottom: 1px solid var(--hdr-line);
-}
-.adam-motto {
-  position: relative;
-  padding: 0 16px;
-  /* Не обрезать девиз многоточием: на узком ПК он ложится в две строки. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.adam-motto::before,
-.adam-motto::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 9px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.45;
-}
-.adam-motto::before { left: 0; }
-.adam-motto::after { right: 0; }
-
-/* Выбор комнаты — пилюля с шевроном вместо системной стрелки */
-.room-picker__select {
-  appearance: none;
-  -webkit-appearance: none;
-  max-width: 100%;
-  height: 34px;
-  padding-block: 0;
-  padding-inline: 14px 34px;
-  border-radius: 999px;
-  border: 1px solid var(--rp-border);
-  background: var(--rp-bg);
-  color: var(--rp-ink);
-  font: inherit;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-.room-picker__select--compact { height: 30px; font-size: 13px; padding-inline: 11px 28px; max-width: 46vw; }
-.room-picker__select:hover:not(:disabled) { box-shadow: inset 0 0 0 999px var(--rp-hover); }
-.room-picker__select:disabled { opacity: 0.6; cursor: default; }
-.room-picker__select option { color: initial; }
-.room-picker__chevron {
-  position: absolute;
-  inset-inline-end: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--rp-muted);
-  display: inline-flex;
-}
-.room-picker:has(.room-picker__select--compact) .room-picker__chevron { inset-inline-end: 9px; }
-
-/* Мягкий край ленты сообщений под шапкой: текст уходит в пергамент, а не
-   обрезается линией. Только визуально — прокрутка и клики не задеты. */
-.adam-feed {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 10px), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 10px), transparent 100%);
+  border-radius: 4px;
 }
