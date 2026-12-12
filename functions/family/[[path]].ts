@@ -42,7 +42,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params, next
   const isHtmlNav = request.method === "GET"
     && accept.includes("text/html")
     && !accept.includes("application/json");
-  if (isHtmlNav) {
+  if (isHtmlNav && !path.startsWith("rod/okno/")) {
     return next();
   }
 

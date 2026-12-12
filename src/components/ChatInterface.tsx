@@ -27,6 +27,7 @@ import { ContextMeter } from './ContextMeter'
 import { HodMysli } from './HodMysli'
 import { IosInstallHint } from './IosInstallHint'
 import { AdamName, FILES_ONLY, MessageBubble } from './MessageBubble'
+import { ShareToRod } from './ShareToRod'
 import { RoomPicker } from './RoomPicker'
 
 const ROOM_KEY = 'adam.currentRoom'
@@ -375,6 +376,7 @@ export function ChatInterface(): React.ReactElement {
             {ready && shown.map((m, i) => {
               const last = !query && i === shown.length - 1
               return (
+                <React.Fragment key={m.id ?? `n${i}`}>
                 <MessageBubble
                   key={m.id ?? `n${i}`} role={m.role} content={m.content} messageId={m.id}
                   feedback={m.feedback} onFeedback={viewing ? undefined : rate}
@@ -382,6 +384,8 @@ export function ChatInterface(): React.ReactElement {
                   streaming={last && !!live?.started}
                   onRegenerate={last && m.role === 'assistant' && m.id && !viewing && !live && !frozen?.is_frozen ? regenerate : undefined}
                 />
+                {m.role === 'user' && m.content.trim() && m.content !== FILES_ONLY && <ShareToRod text={m.content} />}
+                </React.Fragment>
               )
             })}
 
