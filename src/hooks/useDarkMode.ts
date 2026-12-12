@@ -30,6 +30,14 @@ function effectiveIsDark(pref: DarkModePref): boolean {
   return detectByHour()
 }
 
+// Тема для CSS: <html data-theme>. До первого рендера её ставит инлайн-скрипт
+// index.html (иначе ночью страница вспыхивает белым), дальше ведёт этот хук.
+function applyTheme(isDark: boolean): void {
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
+  // Полоса браузера и статус-бар телефона — в цвет бумаги.
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark ? '#1F1611' : '#F4EDDF')
+}
+
 export function useDarkMode(): {
   isDark: boolean
   pref: DarkModePref
@@ -41,6 +49,8 @@ export function useDarkMode(): {
   useEffect(() => {
     setIsDark(effectiveIsDark(pref))
   }, [pref])
+
+  useEffect(() => { applyTheme(isDark) }, [isDark])
 
   // Слушаем изменения из других вкладок/компонентов через storage event
   useEffect(() => {

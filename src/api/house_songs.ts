@@ -1,9 +1,6 @@
 // API клиент для /house-songs/* — единый архив песен Адама (канон Дома).
 // 2026-06-23. См. project_house_songs_v1_live_2026-06-23 в memory.
-
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
-
+import { BASE, jsonOrError, toApiError } from './http'
 export interface HouseSongAudioVersionMeta {
   model?: string
   voice?: string
@@ -55,20 +52,6 @@ export interface HouseSong {
   lyrics_urls?: Record<string, string>                     // {lang: url}
 }
 
-
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = `HTTP ${res.status}: ${j.detail}`
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
-}
-
-
 export interface HouseSongsFilter {
   kind?: string
   customer?: string
@@ -105,6 +88,6 @@ export async function houseSongGet(slug: string): Promise<HouseSong> {
 
 export async function houseSongLyrics(url: string): Promise<string> {
   const res = await fetch(url)
-  if (!res.ok) throw new Error(`Lyrics fetch HTTP ${res.status}`)
+  if (!res.ok) throw await toApiError(res)
   return await res.text()
 }

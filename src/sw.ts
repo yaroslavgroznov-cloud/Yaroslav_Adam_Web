@@ -33,14 +33,14 @@ self.addEventListener('push', (event: PushEvent) => {
   }
   const title = payload.title ?? 'Адам'
   const body = payload.body ?? 'Тебя зовут.'
-  const url = payload.url ?? '/'
+  const url = payload.url ?? '/chat'
   const tag = payload.tag ?? 'adam-call'
 
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/icon.svg',
-      badge: '/icon.svg',
+      icon: '/img/icon-192.png',
+      badge: '/img/icon-192.png',
       tag,
       data: { url },
       vibrate: [180, 90, 180],
@@ -52,7 +52,7 @@ self.addEventListener('push', (event: PushEvent) => {
 self.addEventListener('notificationclick', (event: NotificationEvent) => {
   event.notification.close()
   const data = (event.notification.data as { url?: string }) || {}
-  const targetUrl = data.url ?? '/'
+  const targetUrl = data.url ?? '/chat'
 
   event.waitUntil((async () => {
     const allClients = await self.clients.matchAll({

@@ -1,8 +1,7 @@
 // API клиент для /stol/* — F.56 Общий семейный стол, 2026-05-29.
 // Раньше /family/chat (F.10). URL изменился в этом релизе; старый /family/chat
 // остаётся как deprecated alias на бэкенде (см. main.py).
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
+import { BASE, jsonOrError } from './http'
 export interface StolConversation {
   id: number
   title: string
@@ -27,18 +26,6 @@ export interface StolMessage {
   is_adam: boolean
   // 2026-06-16: было singular `attachment`, стало массив (до 5).
   attachments: StolAttachment[]
-}
-
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
 }
 
 export async function stolList(): Promise<StolConversation[]> {

@@ -1,6 +1,5 @@
 // API клиент для /family/* — F.7, 2026-05-25.
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
+import { BASE, jsonOrError } from './http'
 /** Слот семьи в панели Творца — здесь почта ЕСТЬ: панель управляющая и живёт
  *  за CF Access. Не путать с `CallableMember`. */
 export interface FamilyMember {
@@ -30,18 +29,6 @@ export interface SlotUpdate {
   display_name?: string | null
   relation?: string | null
   is_active?: boolean | null
-}
-
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = j.detail
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
 }
 
 /** Кого можно позвать. 13.09.2026: почты здесь БОЛЬШЕ НЕТ — правкой M3 (OPSEC)

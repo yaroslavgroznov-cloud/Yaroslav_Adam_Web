@@ -1,8 +1,9 @@
 // useFontScale — глобальный масштаб шрифта для всего приложения.
 // F.46, 2026-05-28.
 //
-// 3 уровня: normal / large (×1.2) / xl (×1.4). Применяется к
-// document.documentElement через CSS `zoom` — единое место для всего SPA.
+// 3 уровня: normal / large (×1.2) / xl (×1.4) — размер корня, все размеры Дома в rem.
+// До 11.12.2026 был CSS zoom: он растягивал и раскладку, и на крупном шрифте
+// страница не помещалась в окно, а поле ввода уходило за край.
 // Сохраняется в localStorage, синхронизируется между вкладками
 // через storage event + same-tab custom event.
 //
@@ -30,10 +31,7 @@ function readScale(): FontScale {
 function applyToDocument(scale: FontScale): void {
   if (typeof document === 'undefined') return
   const m = MULTIPLIER[scale]
-  // `zoom` поддерживается Chrome/Edge/Safari/Firefox 126+ (включая mobile).
-  // Маштабирует целиком всё дерево — не нужно переписывать px на rem.
-  ;(document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom =
-    m === 1 ? '' : String(m)
+  document.documentElement.style.fontSize = m === 1 ? '' : `${m * 100}%`
 }
 
 export function useFontScale(): {

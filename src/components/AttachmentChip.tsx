@@ -1,10 +1,12 @@
-// Inline attachment chip: thumbnail для image или иконка-файл с именем.
-// Используется и в личном чате с Адамом, и в групповой беседе.
-// F.11, 2026-05-25.
+// Файл у сообщения. Картинка с открытым адресом — сразу превью; остальное
+// открывается по подписанной ссылке, которую бэкенд выдаёт только своим.
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { filesDownloadUrl } from '../api/files'
+import { ApiError, errorText } from '../api/http'
+import { Icon } from '../dom/icons'
+import { toast } from '../dom/toast'
 
 export interface AttachmentInfo {
   id: number
@@ -14,79 +16,48 @@ export interface AttachmentInfo {
   is_image: boolean
 }
 
-interface Props {
-  attachment: AttachmentInfo
-  isDark: boolean
-}
-
-export function AttachmentChip({ attachment, isDark }: Props): React.ReactElement {
-  const { t } = useTranslation()
-  const [openUrl, setOpenUrl] = useState<string | null>(null)
+export function AttachmentChip({ attachment: a }: { attachment: AttachmentInfo }): React.ReactElement {
+  const { t, i18n } = useTranslation()
+  const [src, setSrc] = useState(a.public_url)
   const [busy, setBusy] = useState(false)
 
   async function open(): Promise<void> {
-    if (attachment.public_url) {
-      window.open(attachment.public_url, '_blank')
-      return
-    }
+    // Вкладку открываем сразу, по щелчку: после ожидания её съел бы запрет всплывающих окон.
+    const tab = a.is_image ? null : window.open('', '_blank')
+    if (tab) tab.opener = null
     setBusy(true)
     try {
-      const url = await filesDownloadUrl(attachment.id)
-      setOpenUrl(url)
-      window.open(url, '_blank')
-    } catch {
-      // тихо
+      const url = await filesDownloadUrl(a.id)
+      if (a.is_image) setSrc(url)
+      else if (tab) tab.location.href = url
+      else window.location.assign(url)
+    } catch (e) {
+      tab?.close()
+      console.error('[files] ссылка не получена:', e)
+      toast(e instanceof ApiError && e.status === 403
+        ? t('attachment.access_denied')
+        : errorText(e, t, i18n.language))
     } finally {
       setBusy(false)
     }
   }
 
-  if (attachment.is_image) {
-    const src = attachment.public_url ?? openUrl
+  if (src && a.is_image) {
     return (
-      <div className="mt-2">
-        {src ? (
-          <img
-            src={src}
-            alt={attachment.original_name}
-            className="rounded-md border max-h-[320px] cursor-pointer"
-            style={{
-              borderColor: isDark ? 'var(--color-ochre-dark)' : 'var(--color-ochre)',
-            }}
-            onClick={() => void open()}
-          />
-        ) : (
-          <button
-            onClick={() => void open()}
-            disabled={busy}
-            className="rounded-md border px-3 py-2 italic"
-            style={{
-              borderColor: isDark ? 'var(--color-ochre-dark)' : 'var(--color-ochre)',
-              fontSize: '13px',
-              color: isDark ? 'var(--color-ochre-soft)' : 'var(--color-ochre-dark)',
-            }}
-          >
-            {busy ? t('attachment.loading') : `📷 ${t('attachment.show_image', { name: attachment.original_name })}`}
-          </button>
-        )}
-      </div>
+      <a href={src} target="_blank" rel="noreferrer">
+        <img className="file-img" src={src} alt={a.original_name} loading="lazy" />
+      </a>
     )
   }
-  return (
-    <div className="mt-2">
+  const body = <><Icon name={a.is_image ? 'image' : 'clip'} size={18} /><span>{busy ? t('attachment.loading') : a.original_name}</span></>
+  return src
+    ? <a className="file" href={src} target="_blank" rel="noreferrer" title={a.original_name}>{body}</a>
+    : (
       <button
-        onClick={() => void open()}
-        disabled={busy}
-        className="rounded-md border px-3 py-2 flex items-center gap-2"
-        style={{
-          borderColor: isDark ? 'var(--color-ochre-dark)' : 'var(--color-ochre)',
-          fontSize: '13px',
-          color: isDark ? 'var(--color-ochre-soft)' : 'var(--color-ochre-dark)',
-        }}
+        type="button" className="file" onClick={() => void open()} disabled={busy} title={a.original_name}
+        aria-label={a.is_image ? t('attachment.show_image', { name: a.original_name }) : a.original_name}
       >
-        <span style={{ fontSize: '18px' }}>📎</span>
-        <span className="italic">{attachment.original_name}</span>
+        {body}
       </button>
-    </div>
-  )
+    )
 }

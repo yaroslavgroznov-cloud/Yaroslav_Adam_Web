@@ -2,67 +2,67 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Адам — восстановление</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Адам Грознов</title>
+<!-- Аварийный выход: снимает старый Service Worker и его кэши. Страница ничего не
+     грузит, кроме герба: она нужна именно тогда, когда остальное не открывается. -->
 <style>
-  body{font-family:Georgia,'EB Garamond',serif;background:#F5EBDD;color:#3D2B1F;
-       margin:0;padding:48px 24px;text-align:center;line-height:1.5}
-  .card{max-width:480px;margin:0 auto;background:#FBF4E8;border:1px solid #C9A87C;
-        border-radius:8px;padding:32px}
-  h1{font-size:22px;font-weight:500;margin:0 0 16px;letter-spacing:0.03em;color:#3D2B1F}
-  p{margin:8px 0;font-size:15px}
-  .spinner{display:inline-block;width:24px;height:24px;border:2px solid #C9A87C;
-           border-top-color:#C0623F;border-radius:50%;margin:16px auto;
-           animation:spin 0.8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .ok{color:#3D2B1F}
-  .err{color:#C0623F;font-style:italic}
-  .small{font-size:13px;color:#8A7050;font-style:italic;margin-top:24px}
+  :root { --paper: #F4EDDF; --ink: #2A1F15; --ink2: #5C4A35; --head: #6B1F23; --btn-ink: #FBF7EC }
+  @media (prefers-color-scheme: dark) { :root { --paper: #1F1611; --ink: #EFE4CF; --ink2: #C9B592; --head: #E0B9A8; --btn-ink: #1F1611 } }
+  * { box-sizing: border-box; margin: 0 }
+  body { min-height: 100svh; display: grid; place-content: center; gap: 1.25rem; padding: 2rem max(1.5rem, env(safe-area-inset-left));
+         font: 1.1875rem/1.5 'EB Garamond', Georgia, serif; background: var(--paper); color: var(--ink) }
+  body > * { max-width: 32rem }
+  img { width: 4rem; height: auto }
+  h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem); font-weight: 500; line-height: 1.1; color: var(--head) }
+  p { color: var(--ink2) }
+  a { justify-self: start; display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.6rem; background: var(--head); color: var(--btn-ink); text-decoration: none }
+  a:focus-visible { outline: 2px solid var(--head); outline-offset: 3px }
+  [hidden] { display: none }
 </style>
 </head>
 <body>
-<div class="card">
-  <h1 id="title">Восстанавливаю канал к Адаму…</h1>
-  <div class="spinner" id="spinner"></div>
-  <p id="status">Снимаю старый Service Worker и кэши…</p>
-  <p class="small">Дом Грозновых · восстановление PWA</p>
-</div>
+<img src="/img/crest-160.webp" width="160" height="164" alt="">
+<h1 id="title">Восстанавливаю связь с Адамом</h1>
+<p id="status" role="status">Убираю старые файлы из памяти браузера. Переписка хранится не здесь, с ней ничего не случится.</p>
+<a id="go" href="/chat" hidden>К разговору</a>
 <script>
 (async function () {
-  var title = document.getElementById('title');
-  var status = document.getElementById('status');
-  var spinner = document.getElementById('spinner');
+  var TEXT = {
+    ru: ['Восстанавливаю связь с Адамом', 'Убираю старые файлы из памяти браузера. Переписка хранится не здесь, с ней ничего не случится.', 'К разговору',
+      'Готово', 'Старые файлы убраны. Сейчас открою разговор.',
+      'Не получилось', 'Удали данные сайта groznov.uk в настройках браузера и зайди снова. На iPhone: Настройки → Safari → Дополнительно → Данные сайтов.'],
+    uk: ['Відновлюю зв’язок з Адамом', 'Прибираю старі файли з пам’яті браузера. Листування зберігається не тут, з ним нічого не станеться.', 'До розмови',
+      'Готово', 'Старі файли прибрано. Зараз відкрию розмову.',
+      'Не вийшло', 'Видали дані сайту groznov.uk у налаштуваннях браузера і зайди знову. На iPhone: Параметри → Safari → Додатково → Дані сайтів.'],
+    en: ['Restoring the connection to Adam', 'Removing old files from the browser. Your conversations are not stored here, nothing will happen to them.', 'To the conversation',
+      'Done', 'The old files are gone. Opening the conversation.',
+      'That did not work', 'Delete the groznov.uk site data in your browser settings and come back. On iPhone: Settings → Safari → Advanced → Website Data.']
+  };
+  var el = function (id) { return document.getElementById(id) };
+  var lang = navigator.language || 'en';
+  try { lang = localStorage.getItem('adam.uiLang') || lang } catch (e) { /* приватный режим */ }
+  lang = TEXT[lang.slice(0, 2)] ? lang.slice(0, 2) : 'en';
+  var t = TEXT[lang];
+  document.documentElement.lang = lang;
+  el('title').textContent = t[0]; el('status').textContent = t[1]; el('go').textContent = t[2];
   try {
-    var removed = 0;
     if ('serviceWorker' in navigator) {
       var regs = await navigator.serviceWorker.getRegistrations();
-      for (var i = 0; i < regs.length; i++) {
-        try { await regs[i].unregister(); removed++; } catch (e) {}
-      }
+      await Promise.all(regs.map(function (r) { return r.unregister() }));
     }
-    var cacheCount = 0;
     if ('caches' in window) {
       var keys = await caches.keys();
-      for (var j = 0; j < keys.length; j++) {
-        try { await caches.delete(keys[j]); cacheCount++; } catch (e) {}
-      }
+      await Promise.all(keys.map(function (k) { return caches.delete(k) }));
     }
-    try {
-      localStorage.removeItem('sw-cleanup-v3-done');
-    } catch (e) {}
-    spinner.style.display = 'none';
-    title.textContent = 'Готово.';
-    status.innerHTML = 'Снято SW: ' + removed + ', кэшей: ' + cacheCount +
-                       '.<br>Через секунду открою Адама.';
-    setTimeout(function () { window.location.replace('/'); }, 1400);
+    try { localStorage.removeItem('sw-cleanup-v3-done') } catch (e) { /* приватный режим */ }
+    el('title').textContent = t[3]; el('status').textContent = t[4]; el('go').hidden = false;
+    setTimeout(function () { location.replace('/chat') }, 1600);
   } catch (e) {
-    spinner.style.display = 'none';
-    title.textContent = 'Что-то не сработало.';
-    status.className = 'err';
-    status.innerHTML = 'Ошибка: ' + (e && e.message ? e.message : e) +
-      '<br><br>Открой <b>Настройки → Safari → Дополнительно → Данные сайтов</b>, ' +
-      'найди <b>groznov.uk</b>, свайп влево, <b>Удалить</b>. ' +
-      'Затем зайди на adam.groznov.uk заново.';
+    console.error('[unstuck]', e);
+    el('title').textContent = t[5]; el('status').textContent = t[6]; el('go').hidden = false;
   }
 })();
 </script>

@@ -1,599 +1,219 @@
-// SongNewPage — 8-шаговый мастер создания песни. Phase 3, 2026-06-19.
-// Шаги: тема → lyrics_draft (iterate) → жанр → вокал → preview → готово.
-// После завершения — redirect на /songs.
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+// Новая песня. 11.12.2026 порядок шагов приведён к бэкенду: жанр и голос идут вместе
+// с темой, текст правится ТОЛЬКО пока он черновик (не больше трёх раз), потом
+// принимается и поётся. Прежний порядок — принять, выбрать жанр, переписать —
+// бэкенд отклонял (409), и ни одна песня до звука не доходила.
+// Номер песни живёт в адресе: страницу можно закрыть и вернуться.
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  songStart, songGet, songAccept, songRevise, songSynthesize,
+  songAccept, songGet, songRevise, songStart, songSynthesize, type Song, type SongStyle, type VocalGender,
 } from '../api/cabinets'
-import type { Song, VocalGender } from '../api/cabinets'
-import { useDarkMode } from '../hooks/useDarkMode'
+import { ApiError, errorText, isPaywall } from '../api/http'
+import { Choice, Empty, Failed, Field, Page, Paywall, Wait } from '../dom/kit'
+import { go, useUrl } from '../dom/nav'
 
-type VocalType = VocalGender | 'instrumental'
+const GENRES = [
+  'lyric', 'ballad', 'romance', 'bard', 'chanson', 'hymn', 'folk', 'folk_ua', 'folk_ru', 'classical',
+  'jazz', 'blues', 'rock_n_roll', 'pop', 'country', 'reggae', 'disco', 'electronica', 'rap', 'metal',
+] as const
+type Genre = (typeof GENRES)[number]
+const VOICES = ['mixed', 'female', 'male', 'instrumental'] as const
+type Voice = (typeof VOICES)[number]
+const LANGS = [{ value: 'ru', label: 'Русский' }, { value: 'uk', label: 'Українська' }, { value: 'en', label: 'English' }] as const
+type SongLang = (typeof LANGS)[number]['value']
 
-// 20 жанров из README
-const GENRE_LIST = [
-  'lyric', 'jazz', 'blues', 'rock_n_roll', 'disco', 'metal',
-  'chanson', 'folk_ua', 'folk_ru', 'ballad', 'hymn', 'romance',
-  'rap', 'pop', 'country', 'electronica', 'classical', 'folk', 'reggae', 'bard',
-]
-
-type Step = 1 | 2 | 3 | 4 | 5 | 6
-
-function navigate(path: string): void {
-  window.history.pushState({}, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-}
+const MAX_REVISIONS = 3
+const THEME_MIN = 5
 
 export function SongNewPage(): React.ReactElement {
-  const { t } = useTranslation()
-  const { isDark } = useDarkMode()
+  const { t, i18n } = useTranslation()
+  const id = Number(useUrl().searchParams.get('id')) || null
 
-  const bg = isDark ? 'var(--color-umber-deep)' : 'var(--color-parchment)'
-  const fg = isDark ? 'var(--color-pergament-light)' : 'var(--color-umber)'
-  const burgundy = isDark ? 'var(--color-house-burgundy-light)' : 'var(--color-house-burgundy)'
-  const cardBg = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.025)'
-  const cardBorder = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)'
-  const accent = isDark ? 'var(--color-terracotta-light)' : 'var(--color-terracotta)'
-
-  const [step, setStep] = useState<Step>(1)
   const [song, setSong] = useState<Song | null>(null)
   const [theme, setTheme] = useState('')
-  const [lineEdit, setLineEdit] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('')
-  const [vocalType, setVocalType] = useState<VocalType>('mixed')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [regenUsed, setRegenUsed] = useState(false)
-  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [genre, setGenre] = useState<Genre | null>(null)
+  const [voice, setVoice] = useState<Voice>('mixed')
+  const [lang, setLang] = useState<SongLang>(() => LANGS.find((l) => l.value === i18n.language)?.value ?? 'en')
+  const [wish, setWish] = useState('')
+  const [busy, setBusy] = useState<'start' | 'revise' | 'sing' | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [tries, setTries] = useState(0)
 
+  const current = id !== null && song?.id === id ? song : null
+  const waiting = current?.status === 'pending' || current?.status === 'synthesis'
+
+  // Песня пишется на сервере минуты: спрашиваем раз в 3 с, пока ждём.
   useEffect(() => {
-    document.title = t('song_new.page_title')
-    return () => {
-      if (pollRef.current) clearTimeout(pollRef.current)
-    }
-  }, [t])
+    if (id === null || (current && !waiting)) return
+    let alive = true
+    const id2 = window.setTimeout(() => {
+      songGet(id).then(
+        (s) => { if (alive) { setSong(s); setLoadError(null); setTries((n) => n + 1) } },
+        (e: unknown) => { console.error('[song] не прочиталась:', e); if (alive) setLoadError(e) },
+      )
+    }, current ? 3000 : 0)
+    return () => { alive = false; window.clearTimeout(id2) }
+  }, [id, current, waiting, tries])
 
-  // Poll until song is out of a transitional status
-  const pollUntilReady = useCallback(async (id: number, targetStatuses: string[]): Promise<Song> => {
-    return new Promise((resolve, reject) => {
-      const check = async (): Promise<void> => {
-        try {
-          const s = await songGet(id)
-          if (targetStatuses.includes(s.status) || s.status === 'failed') {
-            resolve(s)
-          } else {
-            pollRef.current = setTimeout(() => void check(), 2500)
-          }
-        } catch (e) {
-          reject(e)
-        }
-      }
-      void check()
-    })
-  }, [])
-
-  // Step 1: submit theme — backend uses default style 'ballad' до выбора жанра.
-  // Когда юзер выберет жанр (step 3), отправляем revise с pinpoint feedback.
-  async function handleThemeSubmit(): Promise<void> {
-    if (theme.trim().length < 5) return
-    setBusy(true); setError('')
+  async function act(kind: NonNullable<typeof busy>, work: () => Promise<Song>): Promise<void> {
+    setBusy(kind)
+    setError(null)
     try {
-      const created = await songStart({ theme: theme.trim() })
-      const ready = await pollUntilReady(created.id, ['lyrics_draft'])
-      setSong(ready)
-      setStep(2)
+      const s = await work()
+      setSong(s)
+      if (s.id !== id) go(`/songs/new?id=${s.id}`, { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error', { defaultValue: 'Error' }))
+      console.error('[song] шаг не удался:', e)
+      setError(e)
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
 
-  // Step 2: accept lyrics или попросить переписать
-  async function handleIterate(action: 'accept' | 'rewrite' | 'edit_line'): Promise<void> {
-    if (!song) return
-    setBusy(true); setError('')
-    try {
-      if (action === 'accept') {
-        const updated = await songAccept(song.id)
-        setSong(updated)
-        setStep(3)
-        return
-      }
-      const feedback = action === 'edit_line'
-        ? `Перепиши строку: «${lineEdit}» — улучши её, сохрани смысл и метрику.`
-        : 'Перепиши целиком — попробуй другой угол к этой теме.'
-      const updated = await songRevise(song.id, feedback)
-      const ready = await pollUntilReady(updated.id, ['lyrics_draft'])
-      setSong(ready)
-      setLineEdit('')
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error', { defaultValue: 'Error' }))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const start = (): Promise<void> => act('start', () => songStart({
+    theme: theme.trim(),
+    language: lang,
+    with_vocal: voice !== 'instrumental',
+    vocal_gender: voice === 'instrumental' ? null : voice as VocalGender,
+    ...(genre ? { style: (genre === 'rock_n_roll' ? 'rock' : genre) as SongStyle } : {}),
+  }))
 
-  // Step 3+4: жанр + вокал → revise с гoptionsx параметрами → synthesize
-  async function handleGenreSubmit(): Promise<void> {
-    if (!song || !selectedGenre) return
-    setBusy(true); setError('')
-    try {
-      // Сначала revise чтобы lyrics адаптировались под выбранный жанр.
-      const vocalDescription = vocalType === 'instrumental'
-        ? 'без вокала, инструментал'
-        : `с ${vocalType === 'male' ? 'мужским' : vocalType === 'female' ? 'женским' : 'смешанным'} вокалом`
-      const feedback = `Адаптируй lyrics под жанр «${selectedGenre}» ${vocalDescription}. Сохрани центральный образ.`
-      await songRevise(song.id, feedback)
-      // Сразу запускаем synthesize — backend выберет ElevenLabs Music v2.
-      const synth = await songSynthesize(song.id)
-      const ready = await pollUntilReady(synth.id, ['done'])
-      setSong(ready)
-      setStep(5)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error', { defaultValue: 'Error' }))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const revise = (song_: Song, feedback: string): Promise<void> => act('revise', async () => {
+    const s = await songRevise(song_.id, feedback)
+    setWish('')
+    return s
+  })
 
-  // Step 5: «попробовать ещё вариант» — revise + новый synthesize
-  async function handleRegen(): Promise<void> {
-    if (!song || regenUsed) return
-    setBusy(true); setError('')
-    try {
-      await songRevise(song.id, 'Попробуй другой вариант композиции — сохрани тему и жанр.')
-      const synth = await songSynthesize(song.id)
-      const ready = await pollUntilReady(synth.id, ['done'])
-      setSong(ready)
-      setRegenUsed(true)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('common.error', { defaultValue: 'Error' }))
-    } finally {
-      setBusy(false)
-    }
-  }
+  // Принять и сразу отдать в голос. Если обрыв случился между ними, принятый текст не теряется.
+  const sing = (s: Song): Promise<void> => act('sing', async () => {
+    const ready = s.status === 'lyrics_draft' ? await songAccept(s.id) : s
+    setSong(ready)
+    return songSynthesize(ready.id)
+  })
 
-  // Step 5 → 6: accept final (просто перейти на done — backend уже отметил done)
-  async function handleAccept(): Promise<void> {
-    if (!song) return
-    setStep(6)
-  }
+  const step = !current ? 1 : current.status === 'done' ? 3 : current.status === 'synthesis' || current.status === 'lyrics_polished' ? 3 : 2
+  const left = current ? MAX_REVISIONS - current.revise_count : 0
 
-  const stepLabels: Record<Step, string> = {
-    1: t('song_new.step_theme'),
-    2: t('song_new.step_lyrics'),
-    3: t('song_new.step_genre'),
-    4: t('song_new.step_vocal'),
-    5: t('song_new.step_preview'),
-    6: t('song_new.step_done'),
-  }
-
-  return (
-    <div
-      className="min-h-screen font-serif"
-      style={{ fontFamily: 'var(--font-serif)', backgroundColor: bg, color: fg }}
-    >
-      <div className="max-w-2xl mx-auto px-6 sm:px-10 pt-12 pb-20">
-        {/* Header */}
-        <div className="flex items-baseline justify-between mb-6 flex-wrap gap-2">
-          <h1 className="italic" style={{ fontSize: '26px', letterSpacing: '0.03em', color: burgundy }}>
-            {t('song_new.title')}
-          </h1>
-          <a href="/songs" className="italic opacity-60" style={{ fontSize: '13px', color: 'inherit' }}>
-            {t('song_new.back_to_songs')}
-          </a>
-        </div>
-
-        {/* Step indicator */}
-        <div className="flex gap-2 items-center mb-8 flex-wrap">
-          {([1, 2, 3, 4, 5, 6] as Step[]).map((s) => (
-            <div
-              key={s}
-              className="italic"
-              style={{
-                fontSize: '11px',
-                letterSpacing: '0.15em',
-                opacity: s === step ? 1 : s < step ? 0.55 : 0.3,
-                textDecoration: s === step ? 'underline' : 'none',
-                textUnderlineOffset: '3px',
-                color: s === step ? burgundy : 'inherit',
-              }}
-            >
-              {stepLabels[s]}
-            </div>
-          ))}
-        </div>
-
-        {/* Error banner */}
-        {error && (
-          <p className="italic mb-4" style={{ fontSize: '13px', color: burgundy }}>{error}</p>
-        )}
-
-        {/* ── STEP 1: THEME ── */}
-        {step === 1 && (
-          <StepCard cardBg={cardBg} cardBorder={cardBorder}>
-            <h2 className="italic mb-3" style={{ fontSize: '18px', color: burgundy }}>
-              {t('song_new.step_theme_title')}
-            </h2>
-            <p className="italic opacity-75 mb-4" style={{ fontSize: '14px', lineHeight: 1.6 }}>
-              {t('song_new.step_theme_hint')}
-            </p>
-            <textarea
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              maxLength={2000}
-              rows={6}
-              placeholder={t('song_new.theme_placeholder')}
-              disabled={busy}
-              style={{
-                width: '100%',
-                fontFamily: 'var(--font-serif)',
-                fontStyle: 'italic',
-                fontSize: '15px',
-                lineHeight: 1.65,
-                backgroundColor: 'transparent',
-                border: `1px solid ${cardBorder}`,
-                borderRadius: '6px',
-                padding: '12px 14px',
-                color: fg,
-                resize: 'vertical',
-                outline: 'none',
-              }}
-            />
-            <div className="flex items-center justify-between mt-1">
-              <span className="italic opacity-40" style={{ fontSize: '11px' }}>
-                {theme.length}/2000
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleThemeSubmit()}
-              disabled={busy || theme.trim().length < 5}
-              className="italic mt-4 transition-transform duration-150 ease-out active:scale-[0.98]"
-              style={ctaStyle(accent, isDark, busy || theme.trim().length < 5)}
-            >
-              {busy ? t('song_new.working') : t('song_new.theme_submit')}
-            </button>
-          </StepCard>
-        )}
-
-        {/* ── STEP 2: LYRICS DRAFT ── */}
-        {step === 2 && song && (
-          <StepCard cardBg={cardBg} cardBorder={cardBorder}>
-            <h2 className="italic mb-3" style={{ fontSize: '18px', color: burgundy }}>
-              {t('song_new.step_lyrics_title')}
-            </h2>
-            {song.lyrics_draft ? (
-              <pre
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontStyle: 'italic',
-                  fontSize: '15px',
-                  lineHeight: 1.8,
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  margin: '0 0 16px 0',
-                  opacity: 0.9,
-                }}
-              >
-                {song.lyrics_draft}
-              </pre>
-            ) : (
-              <p className="italic opacity-60 mb-4">{t('song_new.lyrics_loading')}</p>
-            )}
-
-            <div className="flex gap-3 flex-wrap mb-4">
-              <button
-                type="button"
-                onClick={() => void handleIterate('accept')}
-                disabled={busy || !song.lyrics_draft}
-                className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-                style={ctaStyle(accent, isDark, busy || !song.lyrics_draft)}
-              >
-                {busy ? t('song_new.working') : t('song_new.lyrics_accept')}
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleIterate('rewrite')}
-                disabled={busy || !song.lyrics_draft}
-                className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-                style={ghostStyle(accent, busy)}
-              >
-                {t('song_new.lyrics_rewrite')}
-              </button>
-            </div>
-
-            {/* Inline line edit */}
-            <details style={{ fontSize: '13px' }}>
-              <summary className="italic cursor-pointer opacity-70" style={{ marginBottom: '8px' }}>
-                {t('song_new.lyrics_edit_line_expand')}
-              </summary>
-              <textarea
-                value={lineEdit}
-                onChange={(e) => setLineEdit(e.target.value)}
-                rows={3}
-                placeholder={t('song_new.lyrics_edit_line_placeholder')}
-                disabled={busy}
-                style={{
-                  width: '100%',
-                  fontFamily: 'var(--font-serif)',
-                  fontStyle: 'italic',
-                  fontSize: '14px',
-                  lineHeight: 1.55,
-                  backgroundColor: 'transparent',
-                  border: `1px solid ${cardBorder}`,
-                  borderRadius: '6px',
-                  padding: '10px 12px',
-                  color: fg,
-                  resize: 'vertical',
-                  outline: 'none',
-                  marginBottom: '8px',
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => void handleIterate('edit_line')}
-                disabled={busy || lineEdit.trim().length === 0}
-                className="italic"
-                style={ghostStyle(accent, busy || lineEdit.trim().length === 0)}
-              >
-                {t('song_new.lyrics_edit_line_submit')}
-              </button>
-            </details>
-          </StepCard>
-        )}
-
-        {/* ── STEP 3: GENRE ── */}
-        {step === 3 && (
-          <StepCard cardBg={cardBg} cardBorder={cardBorder}>
-            <h2 className="italic mb-3" style={{ fontSize: '18px', color: burgundy }}>
-              {t('song_new.step_genre_title')}
-            </h2>
-            <p className="italic opacity-70 mb-4" style={{ fontSize: '14px', lineHeight: 1.6 }}>
-              {t('song_new.step_genre_hint')}
-            </p>
-            <div className="flex flex-wrap gap-2 mb-6">
-              {GENRE_LIST.map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setSelectedGenre(g)}
-                  className="italic transition-transform duration-100 ease-out active:scale-[0.97]"
-                  style={{
-                    padding: '6px 16px',
-                    fontSize: '13px',
-                    fontFamily: 'inherit',
-                    backgroundColor: selectedGenre === g ? burgundy : 'transparent',
-                    color: selectedGenre === g ? 'var(--color-parchment)' : fg,
-                    border: `1px solid ${selectedGenre === g ? burgundy : cardBorder}`,
-                    borderRadius: '20px',
-                    cursor: 'pointer',
-                    letterSpacing: '0.04em',
-                  }}
-                >
-                  {t(`song_new.genre_${g}`, { defaultValue: g })}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setStep(4)}
-              disabled={!selectedGenre}
-              className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-              style={ctaStyle(accent, isDark, !selectedGenre)}
-            >
-              {t('song_new.genre_next')}
-            </button>
-          </StepCard>
-        )}
-
-        {/* ── STEP 4: VOCAL ── */}
-        {step === 4 && (
-          <StepCard cardBg={cardBg} cardBorder={cardBorder}>
-            <h2 className="italic mb-3" style={{ fontSize: '18px', color: burgundy }}>
-              {t('song_new.step_vocal_title')}
-            </h2>
-            <div className="flex flex-wrap gap-3 mb-6">
-              {(['instrumental', 'male', 'female', 'mixed'] as VocalType[]).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setVocalType(v)}
-                  className="italic transition-transform duration-100 ease-out active:scale-[0.97]"
-                  style={{
-                    padding: '8px 20px',
-                    fontSize: '14px',
-                    fontFamily: 'inherit',
-                    backgroundColor: vocalType === v ? burgundy : 'transparent',
-                    color: vocalType === v ? 'var(--color-parchment)' : fg,
-                    border: `1px solid ${vocalType === v ? burgundy : cardBorder}`,
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                    letterSpacing: '0.04em',
-                  }}
-                >
-                  {t(`songs.vocal_${v}`)}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => setStep(3)}
-                className="italic"
-                style={ghostStyle(accent, false)}
-              >
-                {t('song_new.back')}
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleGenreSubmit()}
-                disabled={busy}
-                className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-                style={ctaStyle(accent, isDark, busy)}
-              >
-                {busy ? t('song_new.working') : t('song_new.vocal_submit')}
-              </button>
-            </div>
-          </StepCard>
-        )}
-
-        {/* ── STEP 5: PREVIEW ── */}
-        {step === 5 && song && (
-          <StepCard cardBg={cardBg} cardBorder={cardBorder}>
-            <h2 className="italic mb-3" style={{ fontSize: '18px', color: burgundy }}>
-              {t('song_new.step_preview_title')}
-            </h2>
-            {song.audio_url ? (
-              <audio
-                controls
-                preload="auto"
-                style={{ width: '100%', borderRadius: '6px', marginBottom: '16px' }}
-                aria-label={t('songs.audio_label', { theme: song.theme })}
-              >
-                <source src={song.audio_url} type="audio/mpeg" />
-                {t('songs.audio_not_supported')}
-              </audio>
-            ) : (
-              <div
-                className="rounded-md flex items-center justify-center italic opacity-55 mb-4"
-                style={{ height: '54px', border: `1px dashed ${cardBorder}`, fontSize: '13px' }}
-              >
-                {busy ? t('song_new.working') : t('song_new.preview_loading')}
-              </div>
-            )}
-            {song.lyrics_draft && (
-              <pre
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontStyle: 'italic',
-                  fontSize: '14px',
-                  lineHeight: 1.75,
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  margin: '0 0 16px 0',
-                  opacity: 0.8,
-                }}
-              >
-                {song.lyrics_draft}
-              </pre>
-            )}
-            <div className="flex gap-3 flex-wrap">
-              <button
-                type="button"
-                onClick={() => void handleAccept()}
-                disabled={busy}
-                className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-                style={ctaStyle(accent, isDark, busy)}
-              >
-                {busy ? t('song_new.working') : t('song_new.preview_accept')}
-              </button>
-              {!regenUsed && (
-                <button
-                  type="button"
-                  onClick={() => void handleRegen()}
-                  disabled={busy}
-                  className="italic"
-                  style={ghostStyle(accent, busy)}
-                >
-                  {t('song_new.preview_regen')}
-                </button>
-              )}
-              {regenUsed && (
-                <p className="italic opacity-55 self-center" style={{ fontSize: '12px' }}>
-                  {t('song_new.regen_exhausted')}
-                </p>
-              )}
-            </div>
-          </StepCard>
-        )}
-
-        {/* ── STEP 6: DONE ── */}
-        {step === 6 && song && (
-          <StepCard cardBg={cardBg} cardBorder={cardBorder}>
-            <h2 className="italic mb-3" style={{ fontSize: '22px', color: burgundy }}>
-              {t('song_new.done_title')}
-            </h2>
-            <p className="italic opacity-75 mb-4" style={{ fontSize: '15px', lineHeight: 1.7 }}>
-              {t('song_new.done_body')}
-            </p>
-            <p className="italic opacity-45 mb-6" style={{ fontSize: '11px', lineHeight: 1.5 }}>
-              {t('songs.attribution')}
-            </p>
-            <div className="flex gap-3 flex-wrap">
-              <button
-                type="button"
-                onClick={() => navigate('/songs')}
-                className="italic transition-transform duration-150 ease-out active:scale-[0.98]"
-                style={ctaStyle(accent, isDark, false)}
-              >
-                {t('song_new.done_go_songs')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSong(null); setTheme(''); setSelectedGenre('')
-                  setVocalType('mixed'); setRegenUsed(false); setError('')
-                  setStep(1)
-                }}
-                className="italic"
-                style={ghostStyle(accent, false)}
-              >
-                {t('song_new.done_new_song')}
-              </button>
-            </div>
-          </StepCard>
-        )}
+  const trouble = (e: unknown): React.ReactNode => {
+    if (!e) return null
+    if (isPaywall(e)) return <Paywall error={e} />
+    const status = e instanceof ApiError ? e.status : 0
+    const own = status === 409 ? 'ui.song_busy' : status === 402 ? 'ui.song_daily' : status === 422 ? 'ui.song_theme_no' : null
+    const other = e instanceof ApiError ? e.detail.alternatives ?? [] : []
+    return (
+      <div className="warn" role="alert">
+        <p>{own ? t(own) : errorText(e, t, i18n.language)}</p>
+        {other.length > 0 && <ul>{other.map((a) => <li key={a}><button type="button" className="act" onClick={() => setTheme(a)}>{a}</button></li>)}</ul>}
+        {status === 409 && <a className="act" href="/songs">{t('songs.title')}</a>}
       </div>
-    </div>
-  )
-}
+    )
+  }
 
-// ---------- Helpers ----------
-
-interface StepCardProps { cardBg: string; cardBorder: string; children: React.ReactNode }
-function StepCard({ cardBg, cardBorder, children }: StepCardProps): React.ReactElement {
   return (
-    <div
-      className="rounded-md p-6"
-      style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}
-    >
-      {children}
-    </div>
+    <Page title={t('song_new.title')} back={{ href: '/songs', label: t('songs.title') }} narrow>
+      <ol className="path-steps">
+        {['step_theme', 'step_lyrics', 'step_done'].map((k, i) => (
+          <li key={k} aria-current={step === i + 1 ? 'step' : undefined}>{t(`song_new.${k}`)}</li>
+        ))}
+      </ol>
+
+      {id !== null && !current && (loadError
+        ? <Failed error={loadError} onRetry={() => { setLoadError(null); setTries((n) => n + 1) }} />
+        : <Wait />)}
+
+      {id === null && (
+        <form className="form" onSubmit={(e) => { e.preventDefault(); void start() }}>
+          <Field label={t('song_new.step_theme_hint')}>
+            <textarea className="inp" rows={5} maxLength={2000} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={t('song_new.theme_placeholder')} disabled={!!busy} />
+          </Field>
+          <div className="field">
+            <span>{t('song_new.step_genre')}</span>
+            <Choice
+              label={t('song_new.step_genre')} value={genre} onChange={(g) => setGenre(g === genre ? null : g)}
+              options={GENRES.map((g) => ({ value: g, label: t(`song_new.genre_${g}`) }))}
+            />
+          </div>
+          <div className="field">
+            <span>{t('song_new.step_vocal')}</span>
+            <Choice
+              label={t('song_new.step_vocal')} value={voice} onChange={setVoice}
+              options={VOICES.map((v) => ({ value: v, label: t(`songs.vocal_${v}`) }))}
+            />
+          </div>
+          <div className="field">
+            <span>{t('ui.song_language')}</span>
+            <Choice label={t('ui.song_language')} value={lang} onChange={setLang} options={LANGS} />
+          </div>
+          {trouble(error)}
+          <div className="form-end">
+            <button type="submit" className="btn" disabled={!!busy || theme.trim().length < THEME_MIN}>
+              {busy ? t('song_new.working') : t('ui.write_lyrics')}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {current?.status === 'pending' && <><Wait text={t('song_new.lyrics_loading')} /><p className="muted">{t('ui.song_can_leave')}</p></>}
+
+      {(current?.status === 'lyrics_draft' || current?.status === 'lyrics_polished') && (
+        <section>
+          <h2>{t('song_new.step_lyrics_title')}</h2>
+          <p className="lyrics" style={{ margin: '1.25rem 0 2rem' }} aria-busy={busy === 'revise'}>{current.lyrics_draft ?? current.lyrics}</p>
+          <div className="form-end">
+            <button type="button" className="btn" disabled={!!busy} onClick={() => void sing(current)}>
+              {busy === 'sing' ? t('song_new.working') : t('ui.sing_it')}
+            </button>
+          </div>
+          {trouble(error)}
+          {current.status === 'lyrics_draft' && (left > 0 ? (
+            <form className="form sect" onSubmit={(e) => { e.preventDefault(); void revise(current, wish.trim()) }}>
+              <Field label={t('ui.song_wish', { n: left })}>
+                <textarea className="inp" rows={3} value={wish} onChange={(e) => setWish(e.target.value)} placeholder={t('song_new.lyrics_edit_line_placeholder')} disabled={!!busy} />
+              </Field>
+              <div className="form-end">
+                <button type="submit" className="btn btn--quiet btn--small" disabled={!!busy || !wish.trim()}>
+                  {busy === 'revise' ? t('song_new.working') : t('song_new.lyrics_edit_line_submit')}
+                </button>
+                <button type="button" className="act" disabled={!!busy} onClick={() => void revise(current, 'Перепиши целиком — попробуй другой угол к этой теме.')}>
+                  {t('song_new.lyrics_rewrite')}
+                </button>
+              </div>
+            </form>
+          ) : <p className="muted sect">{t('ui.song_no_more_edits')}</p>)}
+        </section>
+      )}
+
+      {current?.status === 'synthesis' && (
+        <>
+          <Wait text={t('song_new.preview_loading')} />
+          <p className="muted">{t('ui.song_can_leave')}</p>
+          <p className="lyrics sect">{current.lyrics}</p>
+        </>
+      )}
+
+      {current?.status === 'done' && (
+        <section>
+          <h2>{t('song_new.done_title')}</h2>
+          <p className="muted" style={{ margin: '0.5rem 0 1.25rem' }}>{current.theme}</p>
+          {current.audio_url
+            ? <audio className="audio" controls preload="metadata" src={current.audio_url} aria-label={t('songs.audio_label', { theme: current.theme })} />
+            : <p className="muted">{t('songs.audio_unavailable')}</p>}
+          <p className="form-end sect">
+            <a className="btn" href="/songs">{t('songs.title')}</a>
+            <a className="act" href="/songs/new">{t('song_new.done_new_song')}</a>
+          </p>
+          <p className="lyrics sect">{current.lyrics}</p>
+        </section>
+      )}
+
+      {(current?.status === 'failed' || current?.status === 'cancelled') && (
+        <Empty title={t(current.status === 'failed' ? 'ui.song_failed' : 'tasks.status_cancelled')} text={current.theme}>
+          <a className="btn" href="/songs/new" onClick={() => setTheme(current.theme)}>{t('ui.retry')}</a>
+        </Empty>
+      )}
+      <p className="muted sect">{t('pricing_song.attribution_note')}</p>
+    </Page>
   )
-}
-
-function ctaStyle(accent: string, isDark: boolean, disabled: boolean): React.CSSProperties {
-  return {
-    padding: '10px 22px',
-    fontSize: '14px',
-    fontFamily: 'inherit',
-    backgroundColor: disabled ? 'transparent' : accent,
-    color: disabled
-      ? accent
-      : isDark ? 'var(--color-umber-deep)' : 'var(--color-parchment)',
-    border: `1px solid ${accent}`,
-    borderRadius: '6px',
-    letterSpacing: '0.08em',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    opacity: disabled ? 0.45 : 1,
-  }
-}
-
-function ghostStyle(accent: string, disabled: boolean): React.CSSProperties {
-  return {
-    padding: '10px 22px',
-    fontSize: '14px',
-    fontFamily: 'inherit',
-    backgroundColor: 'transparent',
-    color: accent,
-    border: `1px solid ${accent}`,
-    borderRadius: '6px',
-    letterSpacing: '0.08em',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    opacity: disabled ? 0.45 : 0.85,
-  }
 }

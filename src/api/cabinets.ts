@@ -1,6 +1,5 @@
 // API клиент для /cabinets/* и /payments/* — F.41+F.42, 2026-05-28.
-const BASE = (import.meta.env.VITE_ADAM_API_BASE as string | undefined) ?? ''
-
+import { ApiError, BASE, jsonOrError, toApiError } from './http'
 export interface CabinetAttachmentsConfig {
   enabled: boolean
   types: string[]  // 'image' | 'video' | 'document'
@@ -51,18 +50,6 @@ export interface PaymentInitiateResp {
   provider: string
   amount_usd: number
   next_action: Record<string, unknown> | null
-}
-
-async function jsonOrError<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
-    try {
-      const j = await res.json()
-      if (j && typeof j.detail === 'string') detail = `HTTP ${res.status}: ${j.detail}`
-    } catch { /* not json */ }
-    throw new Error(detail)
-  }
-  return (await res.json()) as T
 }
 
 export async function cabinetsList(): Promise<Cabinet[]> {
@@ -122,7 +109,7 @@ export class CabinetStreamLost extends Error {
  * Потоковая дверь кабинета (29.09.2026). Непоточную /chat Cloudflare режет на
  * 100 с — долгий ход с инструментами туда не помещался. Здесь сервер держит
  * соединение статусами и отдаёт итог событием `done`; отказ рубежа — `error`
- * со статусом (в той же форме «HTTP 402: …», что и у cabinetChat).
+ * со статусом — тем же ApiError, что и у обычных вызовов.
  */
 export async function cabinetChatStream(
   sessionId: number, content: string,
@@ -158,13 +145,12 @@ export async function cabinetChatStream(
         } else if (evt.type === 'done') {
           return { reply: evt.reply ?? '', session_id: evt.session_id ?? sessionId }
         } else if (evt.type === 'error') {
-          const d = typeof evt.detail === 'string' ? evt.detail : 'error'
-          throw new Error(`HTTP ${evt.status ?? 503}: ${d}`)
+          throw new ApiError(Number(evt.status) || 503, evt.detail)
         }
       }
     }
   } catch (e) {
-    if (e instanceof Error && e.message.startsWith('HTTP ')) throw e
+    if (e instanceof ApiError) throw e
     throw new CabinetStreamLost()
   }
   throw new CabinetStreamLost()
@@ -199,7 +185,7 @@ export async function cabinetSessionActive(slug: string): Promise<CabinetSession
   const res = await fetch(url, { credentials: 'include' })
   if (!res.ok) {
     if (res.status === 404) return null
-    throw new Error(`HTTP ${res.status}`)
+    throw await toApiError(res)
   }
   const data = await res.json() as CabinetSession | null
   return data
@@ -262,15 +248,6 @@ export async function cabinetRequestAccess(
 }
 
 // F.52: подписка на all-access $39/мес — checkout через Lemon Squeezy
-export async function startAllAccessSubscription(): Promise<PaymentInitiateResp> {
-  return paymentInitiate({
-    kind: 'subscription',
-    provider: 'lemon_squeezy',
-    amount_usd: 39.00,
-    cabinet_slug: 'all_access',
-    mode: 'subscription',
-  })
-}
 
 // --- Songs API (songwriting cabinet, Phase 3) ---
 // Aligned to actual backend: /data/stack/DRUG/backend/app/routers/songs.py

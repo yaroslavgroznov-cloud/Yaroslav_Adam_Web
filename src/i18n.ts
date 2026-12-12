@@ -8,22 +8,37 @@
 //
 // Адам сам отвечает на языке гостя (правило _LANGUAGE_RULE в drug_brain),
 // тут локализуем ТОЛЬКО UI — кнопки, подписи, тосты.
-import i18n from 'i18next'
+import i18n, { type BackendModule, type ReadCallback, type ResourceKey } from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
-import de from './locales/de.json'
-import el from './locales/el.json'
-import en from './locales/en.json'
-import fr from './locales/fr.json'
-import he from './locales/he.json'
-import hi from './locales/hi.json'
-import id_ from './locales/id.json'
-import pl from './locales/pl.json'
-import ru from './locales/ru.json'
-import tr from './locales/tr.json'
-import uk from './locales/uk.json'
-import zh from './locales/zh.json'
+// 11.12.2026: словари грузятся по одному, по требованию. Раньше все 12 языков
+// (≈800 КБ) ехали каждому гостю в первом же файле.
+type LocaleLoader = () => Promise<{ default: ResourceKey }>
+const FULL = import.meta.glob('./locales/*.json') as Record<string, LocaleLoader>
+// ?public — тот же словарь, но только разделы публичных страниц (vite.config.ts).
+const PUBLIC = import.meta.glob('./locales/*.json', { query: '?public' }) as Record<string, LocaleLoader>
+
+let loaders = FULL
+
+const lazyLocales: BackendModule = {
+  type: 'backend',
+  init() {},
+  read(lng: string, _ns: string, done: ReadCallback) {
+    const load = loaders[`./locales/${lng}.json`]
+    if (!load) {
+      done(new Error(`нет словаря ${lng}`), null)
+      return
+    }
+    load().then(
+      (m) => done(null, m.default),
+      (e: unknown) => {
+        console.error('[i18n] словарь не загрузился:', lng, e)
+        done(e instanceof Error ? e : new Error(String(e)), null)
+      },
+    )
+  },
+}
 
 export interface LanguageDef {
   code: string
@@ -51,33 +66,31 @@ export const LANGUAGES: LanguageDef[] = [
 
 export const STORAGE_KEY = 'adam.uiLang'
 
-void i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources: {
-      ru: { translation: ru },
-      uk: { translation: uk },
-      en: { translation: en },
-      pl: { translation: pl },
-      fr: { translation: fr },
-      de: { translation: de },
-      zh: { translation: zh },
-      hi: { translation: hi },
-      he: { translation: he },
-      tr: { translation: tr },
-      id: { translation: id_ },
-      el: { translation: el },
-    },
-    fallbackLng: 'ru',
-    supportedLngs: LANGUAGES.map((l) => l.code),
-    interpolation: { escapeValue: false }, // React сам escape-ит
-    detection: {
-      order: ['localStorage', 'navigator'],
-      lookupLocalStorage: STORAGE_KEY,
-      caches: ['localStorage'],
-    },
-  })
+/**
+ * Вызывается один раз до первого рендера.
+ * Публичные страницы передают язык из адреса: он не пишется в localStorage и не
+ * меняет выбор человека внутри Дома.
+ */
+export async function initI18n(publicLang?: string): Promise<void> {
+  if (publicLang) loaders = PUBLIC
+  else i18n.use(LanguageDetector)
+  await i18n
+    .use(lazyLocales)
+    .use(initReactI18next)
+    .init({
+      ...(publicLang ? { lng: publicLang } : {}),
+      fallbackLng: publicLang ? false : 'ru',
+      supportedLngs: LANGUAGES.map((l) => l.code),
+      load: 'languageOnly',
+      interpolation: { escapeValue: false }, // React сам escape-ит
+      detection: {
+        order: ['localStorage', 'navigator'],
+        lookupLocalStorage: STORAGE_KEY,
+        caches: ['localStorage'],
+      },
+    })
+  applyDir(i18n.language || 'ru')
+}
 
 // Применяем dir=rtl/ltr к <html> при смене языка
 function applyDir(lang: string): void {
@@ -92,8 +105,5 @@ function applyDir(lang: string): void {
 i18n.on('languageChanged', (lang: string) => {
   applyDir(lang)
 })
-
-// Применяем при старте
-applyDir(i18n.language || 'ru')
 
 export default i18n
