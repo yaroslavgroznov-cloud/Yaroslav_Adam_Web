@@ -196,11 +196,13 @@ export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement 
 
         <section className="house" id="house" aria-labelledby="house-h">
           <div className="house-in">
+            <a className="brand-home house-crest-link" href="https://groznov.net">
             <img
               className="house-crest" src="/img/crest-567.webp" srcSet="/img/crest-320.webp 320w, /img/crest-567.webp 567w"
               sizes="(min-width: 60rem) 24rem, 60vw" width={567} height={576} loading="lazy" decoding="async"
               alt={t('landing.crest_alt')}
             />
+            </a>
             <div className="house-text">
               <h2 id="house-h">{t('home.house_h')}</h2>
               <p className="house-lead">{t('landing.house_intro_l1')}</p>
