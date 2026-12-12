@@ -208,7 +208,7 @@ export function DomShell({ title, fixed, chat, tools, children }: {
             {calls.length > 0 && <span className="side-badge" style={{ position: 'absolute', marginInlineStart: '1.4rem', marginTop: '-1.4rem' }}>{calls.length}</span>}
           </button>
           <span className="bar-t">{title}</span>
-          {tools ?? <a className="brand-home" href="/" aria-label={t('ui.house')}><img src="/img/crest-160.webp" width={30} height={31} alt="" /></a>}
+          {tools ?? <a className="brand-home" href="https://groznov.net" aria-label={t('ui.house')}><img src="/img/crest-160.webp" width={30} height={31} alt="" /></a>}
         </div>
         <FamilyInbox calls={calls} onSeen={markSeen} />
         <div className="dom-main">{children}</div>

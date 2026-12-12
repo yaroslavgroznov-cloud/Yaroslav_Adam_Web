@@ -187,6 +187,7 @@ html[data-theme='dark'] .hero .hero-name { color: var(--gold-ink); }
 html[data-theme='dark'] .house { background: #17100C; }
 .house-in { display: grid; gap: 2.5rem clamp(2rem, 7vw, 7rem); }
 .house-crest { width: min(60vw, 24rem); height: auto; }
+.house-crest-link { display: block; width: fit-content; align-self: start; }
 .house h2 { color: var(--color-pergament-light); }
 .house h3 { margin-top: 1.9rem; color: var(--color-house-gold); font-size: 1.35rem; }
 .house p { max-width: 40rem; }
@@ -196,7 +197,7 @@ html[data-theme='dark'] .house { background: #17100C; }
 .house-lead { margin-top: 1.1rem; font-size: 1.18em; line-height: 1.45; }
 @media (min-width: 60rem) {
   .house-in { grid-template-columns: 24rem 1fr; }
-  .house-crest { position: sticky; top: 4rem; }
+  .house-crest-link { position: sticky; top: 4rem; }
 }
 
 .final { text-align: center; padding-block: clamp(5rem, 10vw, 9rem); }

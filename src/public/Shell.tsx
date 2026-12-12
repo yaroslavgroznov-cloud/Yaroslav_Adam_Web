@@ -43,7 +43,7 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
 
       <header className="pub-head">
         <div className="pub-brand">
-          <a className="brand-home" href={home} aria-label={t('home.nav_home')}>
+          <a className="brand-home" href="https://groznov.net" aria-label={t('home.nav_house')}>
             <img src="/img/crest-160.webp" width={40} height={41} alt="" />
           </a>
           <a className="brand-conversation" href="/chat" aria-label={`${t('landing.hero_name')} — ${t('home.nav_talk')}`}>
