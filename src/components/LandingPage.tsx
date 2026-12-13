@@ -9,7 +9,7 @@ import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useHydrated } from '../hooks/useHydrated'
-import { CABINET_GROUPS, ROOM_KEYS } from '../public/catalog'
+import { RYNOK_GROUPS, ROOM_KEYS } from '../public/catalog'
 import { publicHref, type PublicLang } from '../public/paths'
 import { Shell } from '../public/Shell'
 import { VOICE_SAMPLE } from '../public/voiceSample'
@@ -133,7 +133,7 @@ export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement 
             <p>{t('home.topics_p')}</p>
           </div>
           <dl className="topic-list">
-            {CABINET_GROUPS.map((g) => (
+            {RYNOK_GROUPS.map((g) => (
               <div key={g.titleKey}>
                 <dt>{t(g.titleKey)}</dt>
                 <dd>{g.slugs.map((s) => t(`cabinets_catalog.${s}.name`)).join(' · ')}</dd>
