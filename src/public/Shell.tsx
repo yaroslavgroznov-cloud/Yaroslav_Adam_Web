@@ -9,6 +9,7 @@ import { useDarkMode } from '../hooks/useDarkMode'
 import { useFontScale } from '../hooks/useFontScale'
 import { useHydrated } from '../hooks/useHydrated'
 import { STORAGE_KEY } from '../i18n'
+import PRODAVEC from '../legal/prodavec.json'
 import { LANG_NAMES, legalHref, PUBLIC_LANGS, publicHref, type LegalDoc, type PublicLang, type PublicPage } from './paths'
 
 function rememberLang(lang: PublicLang): void {
@@ -97,6 +98,8 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
             {t('landing.footer_house')}<br />
             {t('landing.footer_birth')}
           </p>
+          {/* Продавец — канон _control/prodavec/prodavec.json (Б-5), раздаёт razdat.py */}
+          <p className="pub-foot-seller">{(PRODAVEC.footer as Record<string, string>)[lang] ?? PRODAVEC.footer.en}</p>
           <ul>
             <li>{t('landing.footer_terms_label')}: <a href="/terms" lang="uk">Українська</a> · <a href="/terms-en" lang="en">English</a></li>
             <li>{t('landing.footer_privacy_label')}: <a href="/privacy" lang="uk">Українська</a> · <a href="/privacy-en" lang="en">English</a></li>

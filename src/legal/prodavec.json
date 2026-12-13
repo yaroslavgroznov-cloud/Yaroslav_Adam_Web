@@ -1,0 +1,48 @@
+{
+  "_opisanie": "Канон продавца для всех продуктовых витрин Дома (ТЗ-СС-2026-12-13 v3, Б-5). Править только здесь; копии раздаёт razdat.py, сверяет ДОЗОР prodavec_copies. Переход на Delaware C-Corp — смена значений здесь.",
+  "versiya": "2026-12-14",
+  "prodavec": {
+    "en": "Sole Proprietor (FOP) Kolmykova Yuliia Valeriivna",
+    "uk": "ФОП Колмикова Юлія Валеріївна",
+    "ru": "ФОП Колмикова Юлия Валериевна"
+  },
+  "strana": {"en": "Ukraine", "uk": "Україна", "ru": "Украина"},
+  "pravo": {"en": "the law of Ukraine", "uk": "право України", "ru": "право Украины"},
+  "mor": "Paddle.com Market Limited",
+  "support_email": "support@groznov.net",
+  "billing_email": "billing@groznov.net",
+  "footer": {
+    "en": "Sold by Sole Proprietor (FOP) Kolmykova Yuliia Valeriivna, Ukraine. Card payments are processed by Paddle.com Market Limited, our Merchant of Record. Support: support@groznov.net · Billing: billing@groznov.net",
+    "uk": "Продавець: ФОП Колмикова Юлія Валеріївна, Україна. Оплату карткою обробляє Paddle.com Market Limited — наш Merchant of Record. Підтримка: support@groznov.net · Оплата: billing@groznov.net",
+    "ru": "Продавец: ФОП Колмикова Юлия Валериевна, Украина. Оплату картой обрабатывает Paddle.com Market Limited — наш Merchant of Record. Поддержка: support@groznov.net · Оплата: billing@groznov.net"
+  },
+  "refund": {
+    "en": {
+      "title": "Refund & Cancellation Policy",
+      "updated": "Effective as of 14 December 2026.",
+      "sections": [
+        {"h": "Cancellation", "ps": ["Cancel anytime in Settings → Billing or via the link in your Paddle receipt. Access continues until the end of the paid period."]},
+        {"h": "Refunds", "ps": ["Full refund within 14 days of your first payment. Renewal charged by mistake — full refund if requested within 48 hours. Refunds are handled by Paddle as Merchant of Record under the Paddle Refund Policy; your statutory rights are not affected."]},
+        {"h": "Seller and contact", "ps": ["Sold by Sole Proprietor (FOP) Kolmykova Yuliia Valeriivna, Ukraine. Card payments are processed by Paddle.com Market Limited, our Merchant of Record. Refund requests: billing@groznov.net."]}
+      ]
+    },
+    "uk": {
+      "title": "Політика повернень і скасування",
+      "updated": "Чинна редакція від 14 грудня 2026 р.",
+      "sections": [
+        {"h": "Скасування", "ps": ["Скасувати можна будь-коли в Налаштуваннях → Оплата або за посиланням у квитанції Paddle. Доступ зберігається до кінця оплаченого періоду."]},
+        {"h": "Повернення", "ps": ["Повне повернення протягом 14 днів від першого платежу. Помилково списане продовження — повне повернення, якщо запит надійшов протягом 48 годин. Повернення здійснює Paddle як Merchant of Record згідно з Paddle Refund Policy; ваші права за законом не обмежуються."]},
+        {"h": "Продавець і контакт", "ps": ["Продавець: ФОП Колмикова Юлія Валеріївна, Україна. Оплату карткою обробляє Paddle.com Market Limited — наш Merchant of Record. Запити на повернення: billing@groznov.net."]}
+      ]
+    },
+    "ru": {
+      "title": "Политика возвратов и отмены",
+      "updated": "Действующая редакция от 14 декабря 2026 г.",
+      "sections": [
+        {"h": "Отмена", "ps": ["Отменить можно в любой момент в Настройках → Оплата или по ссылке в квитанции Paddle. Доступ сохраняется до конца оплаченного периода."]},
+        {"h": "Возвраты", "ps": ["Полный возврат в течение 14 дней с первого платежа. Ошибочно списанное продление — полный возврат, если запрос поступил в течение 48 часов. Возвраты проводит Paddle как Merchant of Record по Paddle Refund Policy; ваши права по закону не ограничиваются."]},
+        {"h": "Продавец и контакт", "ps": ["Продавец: ФОП Колмикова Юлия Валериевна, Украина. Оплату картой обрабатывает Paddle.com Market Limited — наш Merchant of Record. Запросы на возврат: billing@groznov.net."]}
+      ]
+    }
+  }
+}
