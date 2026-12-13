@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { cabinetsPublic, type PublicCabinet } from '../api/cabinets'
 import { useCurrency } from '../hooks/useCurrency'
 import { useHydrated } from '../hooks/useHydrated'
-import { CABINET_GROUPS, CLOSED_CABINETS } from '../public/catalog'
+import { RYNOK_GROUPS, RYNOK_CLOSED } from '../public/catalog'
 import type { PublicLang } from '../public/paths'
 import { Shell } from '../public/Shell'
 import { CURRENCIES, formatUsd } from '../utils/currency'
@@ -152,7 +152,7 @@ export function PricingPage({ lang }: { lang: PublicLang }): React.ReactElement 
             {failed && <p role="status">{t('pricing.load_failed')}</p>}
           </div>
           <div className="cabs-groups">
-            {CABINET_GROUPS.map((g) => (
+            {RYNOK_GROUPS.map((g) => (
               <div key={g.titleKey}>
                 <h3>{t(g.titleKey)}</h3>
                 {g.slugs.filter(inCatalog).map((s) => cabinetRow(s, false))}
@@ -172,7 +172,7 @@ export function PricingPage({ lang }: { lang: PublicLang }): React.ReactElement 
             </div>
             <div>
               <h3>{t('pricing.section_closed')}</h3>
-              {CLOSED_CABINETS.filter(inCatalog).map((s) => cabinetRow(s, true))}
+              {RYNOK_CLOSED.filter(inCatalog).map((s) => cabinetRow(s, true))}
               <p className="cab-foot">{t('pricing.section_closed_hint')}</p>
             </div>
           </div>
