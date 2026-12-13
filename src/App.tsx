@@ -20,6 +20,7 @@ const CabinetSessionPage = lazy(() => import('./components/CabinetSessionPage').
 const SongsPage = lazy(() => import('./components/SongsPage').then((m) => ({ default: m.SongsPage })))
 const SongNewPage = lazy(() => import('./components/SongNewPage').then((m) => ({ default: m.SongNewPage })))
 const ArchivePage = lazy(() => import('./components/ArchivePage').then((m) => ({ default: m.ArchivePage })))
+const RodPanel = lazy(() => import('./components/RodPanel').then((m) => ({ default: m.RodPanel })))
 
 function Screen({ path }: { path: string }): React.ReactElement {
   const { t } = useTranslation()
@@ -31,7 +32,8 @@ function Screen({ path }: { path: string }): React.ReactElement {
   if (cabinet) return <CabinetSessionPage key={cabinet} slug={decodeURIComponent(cabinet)} />
 
   const [title, page] = path.startsWith('/tasks') ? [t('tasks.title'), <TasksPanel key="p" />]
-    : path === '/put' || path.startsWith('/put/') ? [t('put.title'), <PutPanel key="p" />]
+    : path === '/rod' || path.startsWith('/rod/') ? [t('rod.title'), <RodPanel key="p" />]
+      : path === '/put' || path.startsWith('/put/') ? [t('put.title'), <PutPanel key="p" />]
       : path.startsWith('/songs/new') ? [t('song_new.title'), <SongNewPage key="p" />]
         : path.startsWith('/songs') ? [t('songs.title'), <SongsPage key="p" />]
           : path.startsWith('/archive') ? [t('archive.title'), <ArchivePage key="p" />]

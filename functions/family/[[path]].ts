@@ -42,11 +42,15 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params, next
   const isHtmlNav = request.method === "GET"
     && accept.includes("text/html")
     && !accept.includes("application/json");
-  if (isHtmlNav) {
+  // Catch-all params не сохраняют завершающий слеш. Корень нативного окна
+  // тоже проксируется, иначе в iframe попадёт обычный разговор Адама.
+  const nativeRoot = path === "rod/okno";
+  if (isHtmlNav && !nativeRoot && !path.startsWith("rod/okno/")) {
     return next();
   }
 
-  const targetUrl = `${BACKEND_BASE}/family/${path}${url.search}`;
+  const targetPath = nativeRoot ? `${path}/` : path;
+  const targetUrl = `${BACKEND_BASE}/family/${targetPath}${url.search}`;
 
   const cookies = request.headers.get("cookie");
   const cfAuth = readCookie(cookies, "CF_Authorization");
