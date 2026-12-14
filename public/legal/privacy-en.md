@@ -63,7 +63,7 @@ For UK residents, contact: `privacy@groznov.net`.
 | **Cabinet intake forms** | Fields you fill in before a Cabinet session | Required for the specific Cabinet |
 | **Payment information** | Amount, payment method, order_id (no card data) | When paying |
 
-> **We do NOT store bank card data.** Payments are processed by external payment gateways (LiqPay, Fondy, Lemonsqueezy, NOWPayments) directly.
+> **We do NOT store bank card data.** Payments are processed by external payment gateways (Paddle, NOWPayments) directly.
 
 ### 2.2. Data we collect automatically
 
@@ -159,9 +159,7 @@ The Provider works with the following **processors** that process your data **on
 | **DeepSeek** | Message text (DeepSeek model) | Hong Kong / China (PRC) | Direct API agreement; **restricted transfer, warning** (see §4.4) |
 | **Google Cloud (Gemini)** | Text + image generation | USA + EU data centers | Google Cloud DPA + EU SCC |
 | **xAI** | Message text (Grok) | USA | xAI Terms |
-| **LiqPay (PrivatBank)** | UA card payments | Ukraine | Agreement with PrivatBank |
-| **Fondy / Flitt** | Card payments | Ukraine / EU | Direct merchant agreement |
-| **Lemonsqueezy** | MoR for international payments | USA | Lemonsqueezy Terms |
+| **Paddle** (Paddle.com Market Limited) | Merchant of Record for card payments | United Kingdom | Paddle Seller Terms; Paddle acts as reseller and data controller for payment data |
 | **NOWPayments** | Crypto checkout | Netherlands | NOWPayments Terms |
 | **Resend** | Email delivery | USA | Resend DPA |
 | **Hetzner** (if applicable) | Backend hosting | Germany / Finland | Hetzner DPA |
@@ -182,7 +180,7 @@ The Provider works with the following **processors** that process your data **on
 
 ### 4.4. Transfer of data outside the EEA
 
-#### USA (Cloudflare, Anthropic, OpenAI, Google, Lemonsqueezy, Resend)
+#### USA (Cloudflare, Anthropic, OpenAI, Google, Resend)
 
 Transfer is based on **Standard Contractual Clauses (SCC) Commission Implementing Decision 2021/914**, supplemented by a **transfer impact assessment**. Users may request a copy of SCC via `privacy@groznov.net`.
 

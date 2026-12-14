@@ -55,7 +55,7 @@
 | **Кабінетні intake-форми** | Поля, які Ви заповнюєте перед сесією в кабінеті | Обовʼязково для конкретного кабінету |
 | **Платіжна інформація** | Сума, метод оплати, order_id (без даних карти) | При оплаті |
 
-> **Дані банківських карт ми НЕ зберігаємо.** Платежі обробляють зовнішні платіжні шлюзи (LiqPay, Fondy, Lemonsqueezy, NOWPayments) безпосередньо.
+> **Дані банківських карт ми НЕ зберігаємо.** Платежі обробляють зовнішні платіжні шлюзи (Paddle, NOWPayments) безпосередньо.
 
 ### 2.2. Дані, які ми збираємо автоматично
 
@@ -139,9 +139,7 @@
 | **DeepSeek** | Текст повідомлень (DeepSeek) | Гонконг / Китай (КНР) | Direct API agreement; **обмежений transfer, попередження** (див. §4.4) |
 | **Google Cloud (Gemini)** | Текст + image generation | США + EU дата-центри | Google Cloud DPA + EU SCC |
 | **xAI** | Текст (Grok) | США | xAI Terms |
-| **LiqPay (ПриватБанк)** | Платежі UA-карт | Україна | Договір з ПриватБанком |
-| **Fondy / Flitt** | Платежі | Україна / ЄС | Direct merchant agreement |
-| **Lemonsqueezy** | MoR для міжнародних платежів | США | Lemonsqueezy Terms |
+| **Paddle** (Paddle.com Market Limited) | Merchant of Record для оплати карткою | Велика Британія | Paddle Seller Terms; Paddle — перепродавець і контролер платіжних даних |
 | **NOWPayments** | Crypto checkout | Нідерланди | NOWPayments Terms |
 | **Resend** | Доставка email | США | Resend DPA |
 | **Hetzner** (за наявності) | Hosting backend | Німеччина / Фінляндія | Hetzner DPA |

@@ -270,26 +270,27 @@ Current prices and tier details are at `https://adam.groznov.uk/pricing`. Rates 
 
 | Method | Purpose | Jurisdiction |
 |---|---|---|
-| **LiqPay** (PrivatBank) | Visa/Mastercard, Apple Pay, Google Pay for UA users | Ukraine |
-| **Fondy / Flitt** | Cards for UA + EU users | Ukraine / EU |
-| **Lemonsqueezy** | Merchant of Record for international payments | USA (MoR) |
-| **NOWPayments** | Cryptocurrencies (USDT TRC20/ERC20, BTC, ETH) | Netherlands |
+| **Paddle** (Paddle.com Market Limited) | Merchant of Record for card payments, Apple Pay, Google Pay | United Kingdom (MoR) |
+| **NOWPayments** | Cryptocurrencies (USDT TRC20/ERC20, BTC, ETH and others) | Netherlands |
+| **Direct crypto transfer** | USDT on TRON (TRC20), TON — paid directly to the Provider | — |
 
 ### 8.4. Refund policy
 
-Adheres to **EU Consumer Rights Directive 2011/83/EU**, **UK Consumer Rights Act 2015**, **CCPA**, and **Ukraine's consumer protection law**:
+Adheres to **EU Consumer Rights Directive 2011/83/EU**, **UK Consumer Rights Act 2015**, **CCPA**, and **Ukraine's consumer protection law**. The full text is the Refund & Cancellation Policy at `https://adam.groznov.uk/refund-en`; in case of discrepancy that policy prevails.
 
 | Scenario | Refund |
 |---|---|
-| Single Session, not started | Full refund within 14 days of payment |
-| Single Session, started (AI interaction occurred) | Not refundable |
-| Subscription | Cancel anytime; pro-rata refund of unused period |
+| Prepaid Session not started; unused prepaid balance; unused Subscription period | Full refund within 14 days of the first payment |
+| Session started (AI interaction occurred) | Not refundable — the service has been provided |
+| Subscription | Cancel anytime; access continues until the end of the paid period. Renewal charged by mistake — full refund if requested within 48 hours |
 | Provider's technical problems | Full refund or re-provision of service at User's choice |
-| Crypto payment | Not refundable after blockchain confirmation |
+| Crypto payment | Same rules as above. Refund in the same coin and network, to the address given by the User, in the amount of the unused part received, minus the network fee; no refund in a different coin or at a changed exchange rate |
+
+Card payments are refunded by Paddle as Merchant of Record under the Paddle Refund Policy; the User's statutory rights are not affected.
 
 ### 8.5. Refund request
 
-Submit in free form to `support@groznov.net` with order_id or account email. Reviewed within 5 business days.
+Submit in free form to `billing@groznov.net` with order_id or account email (for crypto — the transaction hash and the refund address). Reviewed within 5 business days.
 
 ### 8.6. Chargeback policy
 
@@ -393,7 +394,7 @@ List of data processors with whom we cooperate is provided in the Privacy Policy
 
 15.2. **For EU citizens:** national legislation of the User (GDPR + local consumer norms have priority as imperative).
 
-15.3. **For US citizens:** California Consumer Privacy Act (for California residents) + Lemonsqueezy MoR Terms for payment.
+15.3. **For US citizens:** California Consumer Privacy Act (for California residents) + Paddle Buyer Terms (Paddle.com Market Limited is the Merchant of Record) for card payment.
 
 15.4. **For UK citizens:** UK GDPR + Consumer Rights Act 2015.
 
@@ -462,7 +463,7 @@ without obtaining prior consent of the User for specific changes.
 
 This right is necessary for:
 - Adapting to changes in legislation (UA, EU, US, UK)
-- Aligning with payment partners' requirements (LiqPay, Fondy, Lemonsqueezy, NOWPayments)
+- Aligning with payment partners' requirements (Paddle, NOWPayments)
 - Introducing new Platform functionality
 - Correcting errors and inaccuracies
 
