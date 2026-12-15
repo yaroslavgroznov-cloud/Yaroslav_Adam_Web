@@ -53,7 +53,7 @@ export function useLinks(): void {
 
 const SLUG = /^[a-z0-9_-]{1,64}$/i
 // Куда можно вернуть человека после входа. Чужой адрес сюда не попадёт.
-const RETURN_OK = /^\/(?:(?:uk|en|pl|de)\/)?(?:pricing|chat|cabinets|songs|put|tasks|archive|stol|rod)(?:[/?#]|$)/
+const RETURN_OK = /^\/(?:(?:uk|en|pl|de)\/)?(?:pricing|chat|cabinets|songs|put|tasks|archive|stol|rod|model)(?:[/?#]|$)/
 
 /** Письма и порог ведут в /chat с поручением в параметрах: кабинет, заявка, возврат. */
 export function entryRedirect(url: URL): string | null {

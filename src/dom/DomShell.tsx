@@ -155,6 +155,7 @@ export function DomShell({ title, fixed, chat, tools, children }: {
           onClick: () => setPref(pref === 'auto' ? 'dark' : pref === 'dark' ? 'light' : 'auto'),
         },
         { key: 'language', label: t('headerActions.language'), icon: 'language', onClick: () => setOpen('language') },
+        link('/model', 'modeli.title', 'talk'),
         ...(push.status === 'unsupported' || push.status === 'backend-disabled' ? [] : [{
           key: 'push', icon: 'bell' as const, disabled: push.busy, onClick: togglePush,
           label: t({

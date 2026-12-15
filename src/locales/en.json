@@ -173,7 +173,6 @@
     "boundary_what_is": "Adam is an IT service: an AI conversation partner built on language models. Not an astrologer, not a doctor, not a lawyer, not a financial advisor, not a psychotherapist. All «cabinets» are thematic angles of conversation, not professional services.",
     "boundary_diagnoses": "No medical diagnoses or treatment. For health questions — see a real doctor.",
     "boundary_crisis": "In a crisis, Adam leads to a real person. The hotline comes first.",
-
     "boundary_no_predictions": "No predictions of events, deadlines, death, illness, divorce. Adam speaks of rhythms and metaphors, not of the future as fact.",
     "boundary_no_death": "No forecasts of death, illness, divorce. That's a grey zone.",
     "cta_repeat_line": "If something resonates — come in.",
@@ -1431,5 +1430,23 @@
     "song_wish": "What should change in the lyrics? Edits left: {{n}}",
     "song_no_more_edits": "No edits left. You can sing these lyrics or cancel them.",
     "song_failed": "The song did not come together"
+  },
+  "modeli": {
+    "title": "Adam's model",
+    "lead": "Choose which language model thinks for Adam. Each one shows who processes your messages and in which country, how the provider keeps data, and what an answer costs. The choice and its consequences are your own decision.",
+    "tvorets": "The Creator picks the model with his own switch in the House cabinet; this list is for guests and family.",
+    "po_podpiske": "Choosing a model is available with a subscription. Adam currently thinks with the default model.",
+    "byudzhet": "Premium models spend units: {{est}} of {{iz}} used in the last 30 days. The default model always stays available.",
+    "umolchanie": "default",
+    "vybrana": "selected",
+    "za_otvet": "per answer",
+    "kartinki": "sees images",
+    "hranenie": "Data retention",
+    "lokalno_title": "Fully local",
+    "lokalno_text": "Only the home edition of Adam with a local model on your own hardware. Not selectable here.",
+    "politika_link": "Privacy Policy, §4.5",
+    "soglasie_title": "Where your messages will go",
+    "soglasie_text": "Your messages will be processed by {{provajder}}, {{strana}}. Details — Privacy Policy §4.5.",
+    "soglasen": "I agree"
   }
 }

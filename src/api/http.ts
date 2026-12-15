@@ -13,6 +13,11 @@ export interface ErrorDetail {
   message_override?: string
   censor_level?: string
   alternatives?: string[]
+  /** Выбор модели (ТЗ-2026-12-14-03): nuzhno_soglasie / po_podpiske / kvota_modeli. */
+  kod?: string
+  provajder?: string
+  strana?: string
+  umolchanie?: string
 }
 
 export class ApiError extends Error {
