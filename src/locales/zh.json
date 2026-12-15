@@ -1074,6 +1074,8 @@
     }
   },
   "sidebar": {
+    "rod": "家族",
+    "rod_waiting": "待决定",
     "new_chat": "新对话",
     "history": "对话记录",
     "house": "家宅",

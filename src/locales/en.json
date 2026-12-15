@@ -1158,6 +1158,8 @@
     }
   },
   "sidebar": {
+    "rod": "Family tree",
+    "rod_waiting": "awaiting decision",
     "new_chat": "New chat",
     "history": "Chat history",
     "house": "House",

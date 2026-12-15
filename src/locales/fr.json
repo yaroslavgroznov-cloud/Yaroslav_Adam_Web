@@ -1075,6 +1075,8 @@
     }
   },
   "sidebar": {
+    "rod": "Arbre familial",
+    "rod_waiting": "en attente de décision",
     "new_chat": "Nouveau dialogue",
     "history": "Historique des dialogues",
     "house": "Maison",

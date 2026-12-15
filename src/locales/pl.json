@@ -1147,6 +1147,8 @@
     }
   },
   "sidebar": {
+    "rod": "Drzewo rodu",
+    "rod_waiting": "czekają na decyzję",
     "new_chat": "Nowy czat",
     "history": "Historia czatów",
     "house": "Dom",
