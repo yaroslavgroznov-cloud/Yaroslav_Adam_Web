@@ -1074,6 +1074,8 @@
     }
   },
   "sidebar": {
+    "rod": "Soy ağacı",
+    "rod_waiting": "karar bekliyor",
     "new_chat": "Yeni sohbet",
     "history": "Sohbet geçmişi",
     "house": "Ev",

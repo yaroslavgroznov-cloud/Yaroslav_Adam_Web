@@ -38,6 +38,32 @@ export interface ChatSide {
   foot: React.ReactNode
 }
 
+/** Сколько записей РОДа ждут решения этого человека (полка «Предложения», разногласия — там же).
+ *  Не член РОДа или нет связи — 0 без шума: дверь откроет сам РОД и скажет словами. */
+function useRodWaiting(enabled: boolean): number {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!enabled) return undefined
+    let alive = true
+    const ask = (): void => {
+      if (document.hidden) return
+      fetch('/family/rod/proposals', { credentials: 'include', headers: { Accept: 'application/json' } }).then(
+        async (r) => {
+          if (r.status === 401 || r.status === 403) { if (alive) setN(0); return }
+          if (!r.ok) throw new Error(`HTTP ${r.status}`)
+          const body = await r.json() as { proposals?: unknown[] }
+          if (alive) setN(Array.isArray(body.proposals) ? body.proposals.length : 0)
+        },
+      ).catch((e: unknown) => console.error('[dom] полка РОДа не проверена:', e))
+    }
+    ask()
+    const id = window.setInterval(ask, 300_000)
+    window.addEventListener('focus', ask)
+    return () => { alive = false; window.clearInterval(id); window.removeEventListener('focus', ask) }
+  }, [enabled])
+  return enabled ? n : 0
+}
+
 function useCalls(): [FamilyCall[], (id: number) => void] {
   const [calls, setCalls] = useState<FamilyCall[]>([])
   useEffect(() => {
@@ -91,6 +117,7 @@ export function DomShell({ title, fixed, chat, tools, children }: {
   const { scale, setScale } = useFontScale()
   const message = useToast()
   const [calls, markSeen] = useCalls()
+  const rodWaiting = useRodWaiting(!!who && who.family !== false)
   const [open, setOpen] = useState<'menu' | 'history' | 'voice' | 'language' | 'call' | null>(null)
   const close = useCallback(() => setOpen(null), [])
   const [narrow, setNarrow] = useState(() => window.localStorage.getItem(NARROW_KEY) === '1')
@@ -141,6 +168,11 @@ export function DomShell({ title, fixed, chat, tools, children }: {
     ...(who && who.family !== false ? [{
       key: 'family', title: t('ui.family'),
       items: [
+        // РОД — одним щелчком (слово Творца 15.12.2026); число — записи, ждущие решения этого человека.
+        {
+          ...link('/rod', 'sidebar.rod', 'rod'), badge: rodWaiting,
+          note: rodWaiting ? `${rodWaiting} · ${t('sidebar.rod_waiting')}` : undefined,
+        },
         link('/stol', 'headerActions.stol', 'table'),
         ...(who.parent ? [link('/tasks', 'headerActions.tasks', 'tasks')] : []),
         { key: 'call', label: t('headerActions.call_family'), icon: 'call' as const, onClick: () => setOpen('call'), badge: calls.length },

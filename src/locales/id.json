@@ -1074,6 +1074,8 @@
     }
   },
   "sidebar": {
+    "rod": "Silsilah keluarga",
+    "rod_waiting": "menunggu keputusan",
     "new_chat": "Obrolan baru",
     "history": "Riwayat obrolan",
     "house": "Rumah",

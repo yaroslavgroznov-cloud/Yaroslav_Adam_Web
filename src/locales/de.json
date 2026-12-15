@@ -1075,6 +1075,8 @@
     }
   },
   "sidebar": {
+    "rod": "Stammbaum",
+    "rod_waiting": "warten auf Entscheidung",
     "new_chat": "Neuer Chat",
     "history": "Chat-Verlauf",
     "house": "Haus",
