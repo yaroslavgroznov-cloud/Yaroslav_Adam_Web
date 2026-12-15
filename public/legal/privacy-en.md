@@ -1,8 +1,8 @@
 # PRIVACY POLICY
 ## Drug Platform / Adam Groznov
 
-**Version:** v1.1 (effective edition)
-**Effective date:** 2026-12-15 (v1.0 — 2026-06-09)
+**Version:** v1.2 (effective edition)
+**Effective date:** 2026-12-15 (v1.1 — 2026-12-15, v1.0 — 2026-06-09)
 **URL:** https://adam.groznov.uk/privacy-en
 
 ---
@@ -154,13 +154,13 @@ The Provider works with the following **processors** that process your data **on
 | Processor | Processes | Jurisdiction | Legal basis for transfer |
 |---|---|---|---|
 | **Cloudflare** | DNS, CDN, Zero Trust Access, R2 object storage | USA (HQ), data centers in EU + UA | Cloudflare Standard DPA + EU SCC 2021/914 |
-| **DeepSeek** | Message text and conversation context — **default model of Adam** | People's Republic of China | DeepSeek API terms; **no adequacy decision — your explicit consent** (see §4.4, §4.5) |
-| **OpenRouter** | Routing of message text to the model selected by the Provider (e.g. Qwen by Alibaba Cloud) | USA | OpenRouter Terms + DPA + EU SCC |
-| **Alibaba Cloud (Qwen)** | Message text, when a Qwen model is used via OpenRouter | Singapore / PRC | via OpenRouter; **no adequacy decision — your explicit consent** (§4.4) |
-| **Anthropic** | Message text (Claude models), when used | USA | Anthropic Commercial Terms + DPA + EU SCC |
+| **DeepSeek** | Message text and conversation context — **default model of Adam** (DeepSeek Flash) and DeepSeek V4 Pro when you choose it | People's Republic of China | DeepSeek API terms; **no adequacy decision — your explicit consent** (see §4.4, §4.5) |
+| **OpenRouter** | Routing of message text to Qwen4-Max (Alibaba Cloud) when you choose that model; the provider is pinned — requests are not rerouted to other hosts | USA | OpenRouter Terms + DPA + EU SCC |
+| **Alibaba Cloud (Qwen)** | Message text and conversation context when you choose Qwen4-Max (via OpenRouter) | Singapore / PRC | via OpenRouter; **no adequacy decision — your explicit consent** (§4.4) |
+| **Anthropic** | Message text and conversation context when you choose Claude Sonnet | USA | Anthropic Commercial Terms + DPA + EU SCC |
 | **OpenAI** | Text + voice transcripts (GPT, Whisper, Realtime models), when used | USA | OpenAI DPA + EU SCC |
-| **Google Cloud (Gemini)** | Text + image generation, when used | USA + EU data centers | Google Cloud DPA + EU SCC |
-| **xAI** | Message text (Grok), when used | USA | xAI Terms |
+| **Google Cloud (Gemini)** | Message text and conversation context when you choose Gemini Flash; image generation | USA + EU data centers | Google Cloud DPA + EU SCC |
+| **xAI** | Message text and conversation context when you choose Grok | USA | xAI Terms |
 | **ElevenLabs** | Text of Adam's replies converted to voice (when you use voice) | USA / EU | ElevenLabs DPA + EU SCC |
 | **Paddle** (Paddle.com Market Limited) | Merchant of Record for card payments | United Kingdom | Paddle Seller Terms; Paddle acts as reseller and data controller for payment data |
 | **LiqPay (PrivatBank)** | Payments by Ukrainian cards | Ukraine | Agreement with PrivatBank |
@@ -196,7 +196,7 @@ UK GDPR is recognized as adequate for transfers from the EEA. No additional meas
 
 DeepSeek is Adam's **default model**. Transfer of data to the PRC is **not recognized as adequate** under GDPR or UK GDPR, and PRC authorities may have legal powers to access data held by providers located there.
 
-**Legal basis:** your **explicit consent** to this transfer (GDPR Art. 49(1)(a)), given when you accept this Policy and start a conversation with Adam after being informed of these risks here and in §4.5.
+**Legal basis:** your **explicit consent** to this transfer (GDPR Art. 49(1)(a)), given in the consent window: on your first visit (default model) and the first time you choose a model in another jurisdiction. The window names the provider and the country; we keep a record of your consent with its date and the version of this Policy. The same window and the same record apply to every model you choose in another jurisdiction (USA, EU, Singapore).
 
 **What this means for you:**
 - Every message you send to Adam, with its conversation context, is processed by the model provider in the PRC.
@@ -212,7 +212,8 @@ Netherlands is an EEA member, no additional measures required.
 **Adam is an artificial intelligence.** To answer you, Adam sends the text of your message and the context of your conversation to a **large language model (LLM)**. In the hosted service (adam.groznov.uk) this model runs in the cloud of a third-party provider from §4.1.
 
 - **Any cloud model means your data leaves your device and our server.** This is true for every provider — in China, the USA or Europe. Providers differ in jurisdiction and in the legal safeguards listed in §4.4, but none of them is "local".
-- **Which model answers you.** In the hosted service the model is currently set by the Provider and is the same for all users: **DeepSeek** (§4.4). If the Provider offers you a choice of models, the selector will show each model's provider and jurisdiction; the choice you make, and its consequences, are your own decision.
+- **Which model answers you.** By default — **DeepSeek Flash** (PRC, §4.4). Subscribers and family choose the model themselves on the "Adam's model" page: DeepSeek Flash and V4 Pro (DeepSeek, PRC), Gemini Flash (Google, USA/EU), Qwen4-Max (Alibaba Cloud via OpenRouter, Singapore/PRC), Grok (xAI, USA), Claude Sonnet (Anthropic, USA). The selector shows each model's provider, country, how the provider retains data, and the price of an answer. The first choice of a model in a new jurisdiction goes only through the consent window (§4.4). The choice you make, and its consequences, are your own decision.
+- **If the chosen model is unavailable** at its provider, the default model answers and we mark it; your request is never moved to other models you did not choose.
 - **The only fully local option** is to install Adam (the home edition) together with a **local LLM on your own hardware**. Then your conversations are processed on your device and are not sent to any model provider.
 - Adam is not a doctor, lawyer or financial adviser; his answers are generated by a model and may be wrong.
 

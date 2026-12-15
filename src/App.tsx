@@ -20,6 +20,8 @@ const CabinetSessionPage = lazy(() => import('./components/CabinetSessionPage').
 const SongsPage = lazy(() => import('./components/SongsPage').then((m) => ({ default: m.SongsPage })))
 const SongNewPage = lazy(() => import('./components/SongNewPage').then((m) => ({ default: m.SongNewPage })))
 const ArchivePage = lazy(() => import('./components/ArchivePage').then((m) => ({ default: m.ArchivePage })))
+const ModelPage = lazy(() => import('./components/ModelPage').then((m) => ({ default: m.ModelPage })))
+const SoglasieUmolchaniya = lazy(() => import('./components/ModelPage').then((m) => ({ default: m.SoglasieUmolchaniya })))
 const RodPanel = lazy(() => import('./components/RodPanel').then((m) => ({ default: m.RodPanel })))
 
 function Screen({ path }: { path: string }): React.ReactElement {
@@ -34,6 +36,7 @@ function Screen({ path }: { path: string }): React.ReactElement {
   const [title, page] = path.startsWith('/tasks') ? [t('tasks.title'), <TasksPanel key="p" />]
     : path === '/rod' || path.startsWith('/rod/') ? [t('rod.title'), <RodPanel key="p" />]
       : path === '/put' || path.startsWith('/put/') ? [t('put.title'), <PutPanel key="p" />]
+      : path === '/model' ? [t('modeli.title'), <ModelPage key="p" />]
       : path.startsWith('/songs/new') ? [t('song_new.title'), <SongNewPage key="p" />]
         : path.startsWith('/songs') ? [t('songs.title'), <SongsPage key="p" />]
           : path.startsWith('/archive') ? [t('archive.title'), <ArchivePage key="p" />]
@@ -54,6 +57,7 @@ export default function App(): React.ReactElement {
   return (
     <Suspense fallback={<DomShell title="" fixed><div className="hush--mid"><Wait /></div></DomShell>}>
       <Screen path={url.pathname} />
+      <SoglasieUmolchaniya />
     </Suspense>
   )
 }
