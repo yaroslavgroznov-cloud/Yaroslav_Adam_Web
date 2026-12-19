@@ -129,7 +129,7 @@ export async function adamFeedback(
 }
 
 export interface StreamOptions {
-  retries?: number          // макс число ретраев (default 2)
+  retries?: number          // только для повторной генерации по id
   retryBackoffMs?: number   // base backoff (default 1000) — 1s, 2s, 4s...
   /** 29.09.2026: «другой вариант» — id ответа Адама, который сказать иначе.
    *  Вопрос бэкенд берёт из базы; повтор до первого знака безопасен: вопрос
@@ -138,7 +138,7 @@ export interface StreamOptions {
 }
 
 // SSE-стрим ответа Адама. Парсит "data: {json}\n\n" события.
-// Auto-retry (F.5): сетевые ошибки ДО первого delta — ретраим до 2 раз.
+// Новый вопрос мог быть принят до потери соединения. Сверяем историю без повтора POST.
 // После первого delta — не ретраим (часть текста уже на экране, повтор
 // продублирует начало). HTTP 4xx/5xx с readable body — не ретраим
 // (семантичная ошибка от backend, нужно показать toast).
@@ -150,7 +150,7 @@ export function adamChatStream(
   opts: StreamOptions = {},
   attachmentIds?: number[] | null,
 ): () => void {
-  const maxRetries = opts.retries ?? 2
+  const maxRetries = opts.regenerateId ? (opts.retries ?? 2) : 0
   const backoffMs = opts.retryBackoffMs ?? 1000
   const controller = new AbortController()
   const body: Record<string, unknown> = { content }
@@ -170,8 +170,12 @@ export function adamChatStream(
         body: JSON.stringify(body),
         signal: controller.signal,
       })
-      if (!res.ok || !res.body) {
+      if (!res.ok) {
         cb.onError(await toApiError(res))
+        return
+      }
+      if (!res.body) {
+        cb.onError(new ApiError(503, { code: 'stream' }))
         return
       }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -179,7 +183,7 @@ export function adamChatStream(
       while (true) {
         const { value, done } = await reader.read()
         if (done) break
-        buffer += value
+        buffer = (buffer + value).replaceAll('\r\n', '\n')
         // Парсим целые SSE-кадры (data: ...\n\n).
         let sep: number
         while ((sep = buffer.indexOf('\n\n')) !== -1) {
@@ -221,19 +225,13 @@ export function adamChatStream(
           }
         }
       }
-      // Стрим закрылся без done.
-      if (firstDeltaSeen) {
-        // часть текста на экране — финализируем
-        cb.onDone()
-        return
-      }
-      // 0 байт ответа — это аномалия, ретраим как сетевую ошибку
-      if (attempt < maxRetries) {
+      // Без done частичный текст остаётся виден с предупреждением об обрыве.
+      if (!firstDeltaSeen && attempt < maxRetries) {
         attempt += 1
         await new Promise((r) => setTimeout(r, backoffMs * attempt))
         return run()
       }
-      cb.onError(new ApiError(503))
+      cb.onError(new ApiError(503, { code: 'stream' }))
     } catch (err) {
       if ((err as Error).name === 'AbortError') return
       // Сетевая ошибка. Ретраим только если первого delta ещё не было.
@@ -242,7 +240,7 @@ export function adamChatStream(
         await new Promise((r) => setTimeout(r, backoffMs * attempt))
         return run()
       }
-      cb.onError(err)
+      cb.onError(new ApiError(503, { code: 'stream' }))
     }
   }
 
