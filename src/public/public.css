@@ -349,8 +349,14 @@ html[data-theme='dark'] .house { background: #17100C; }
 .portrait-stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
   object-position:50% 18%; opacity:0; pointer-events:none; transition:opacity .13s; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-frame::after { content:''; position:absolute; inset:8px; pointer-events:none;
-    background:radial-gradient(ellipse at 8% 60%, #ffd19166, transparent 65%);
-    mix-blend-mode:screen; opacity:0; animation:candle 4.8s ease-in-out; }
-  @keyframes candle { 28%,68% { opacity:.45; } 41%,75% { opacity:.24; } 58% { opacity:.57; } }
+  .portrait-stage:has(video:playing)::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 23% 27% at 11% 48%, #ffb34685, transparent),
+               radial-gradient(ellipse 16% 44% at 89% 66%, #ffb66149, transparent);
+    mix-blend-mode:screen; animation:candle 8.7s ease-in-out infinite;
+  }
+  @keyframes candle {
+    0%,100% { opacity:.32; } 11%,34%,72% { opacity:.63; }
+    18%,46%,62%,81% { opacity:.21; } 54%,91% { opacity:.78; }
+  }
 }
