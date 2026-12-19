@@ -1,4 +1,4 @@
-// Offline portrait animation. RGB24 800x1000 in, 150 RGB24 frames at 30 fps out.
+// Offline portrait animation. RGB24 800x1000 in, seamless 36 s at 30 fps out.
 // Source geometry refers to public/img/adam-800.jpg. Recalibrate for new portraits.
 #include <algorithm>
 #include <cmath>
@@ -28,17 +28,35 @@ const Eye eyes[]={
                      {390,387,387,388,389,389,388,385,382}}
 };
 void render(double t){
-    double smile=ramp(t,.53,1.86)-.38*ramp(t,2.62,4.85);
-    double notice=ramp(t,.08,.4)*(1-ramp(t,.57,1.53));
-    double gaze=3.2*ramp(t,.04,.12)*(1-ramp(t,.18,.29))
-                 -.78*ramp(t,2.25,2.33)*(1-ramp(t,2.63,2.72));
-    double breath=sin(3.14159*t/5);
+    auto pulse=[t](double start,double rise,double hold,double fall){
+        return ramp(t,start,start+rise)*(1-ramp(t,start+rise+hold,start+rise+hold+fall));
+    };
+    double phase=2*acos(-1.)*t/36;
+    double smile=.27+.07*sin(3*phase)+.68*pulse(.53,1.33,.76,2.23)
+        +.35*pulse(7.4,1.9,.38,2.6)+.58*pulse(14.7,1.52,1.3,3.8)
+        +.30*pulse(22.2,1.22,.41,2.34)+.56*pulse(28.4,2.12,1.16,3.7);
+    double notice=pulse(.08,.32,.17,.96)+.54*pulse(13.9,.44,.11,.84)+.43*pulse(27.7,.36,.3,1.1);
+    double gaze=2.65*pulse(.04,.08,.06,.11)-.78*pulse(2.25,.08,.3,.09)
+        +1.45*pulse(8.13,.09,.42,.13)-1.72*pulse(13.6,.09,.21,.11)
+        +.93*pulse(17.3,.11,.52,.14)-1.41*pulse(24.7,.1,.28,.13)
+        +1.76*pulse(29.1,.09,.18,.12)-.83*pulse(33.7,.09,.45,.12);
+    // Eight breaths with a changing period and a slower exhale.
+    double cycle=8*phase+.48*sin(3*phase)+.26*sin(phase);
+    double breath=(.5-.5*cos(cycle+.23*(1-cos(cycle))))*(.91+.09*sin(2*phase));
+    double closure[2]={};
+    int n=0;
+    for(double at:{.54,3.81,8.68,10.94,16.32,19.65,20.14,24.86,28.71,34.15}){
+        double speed=1+.1*sin(++n*2.4);
+        for(int i=0;i<2;++i)closure[i]+=blink((t-at-i*.009)*speed);
+    }
     for(int j=0;j<H;j++) for(int i=0;i<W;i++){
-        if(i<148||i>636||j<135||j>751){copy_n(src[j][i],3,frame[j][i]);continue;}
+        if(i==0||j==0||i>=W-2||j>=H-2){copy_n(src[j][i],3,frame[j][i]);continue;}
         double x=i,y=j,shade=1;
         // Subtle nod. Lift the outer lips and cheeks together, with a slight onset asymmetry.
-        double face=exp(-sq((x-395)/173)-sq((y-456)/232));
-        y-=face*(1.65*breath+1.15*notice);
+        double face=smooth((310-abs(x-395))/119)*smooth(y/61)*(1-smooth((y-674)/163));
+        double chest=smooth((y-610-.27*abs(x-395))/113)*smooth((999-y)/76);
+        y+=face*(1.66*breath-1.15*notice)+chest*4.6*breath;
+        x-=chest*breath*(x-395)*.004*smooth(min(x,799-x)/42);
         double side=x<396?-1:1;
         double s=smile*(side<0?1:.91);
         double corner=exp(-sq((x-(396+side*74))/44)-sq((y-585)/39));
@@ -51,8 +69,7 @@ void render(double t){
             double u=(x-eye.x)/eye.radius;
             double brow=exp(-sq(u/1.38)-sq((y-eye.y+35)/14));
             y+=brow*(2.45*notice+.56*smile);
-            double dt=t-(side>0?.009:0.);
-            double shut=blink(dt-.54)+blink(dt-3.81);
+            double shut=closure[side>0];
             if(abs(u)<1.12){
                 double top=eye.contour(eye.upper,u),bottom=eye.contour(eye.lower,u);
                 double span=max(0.,bottom-top);
@@ -90,7 +107,7 @@ void render(double t){
 }
 int main(){
     if(fread(src,1,sizeof src,stdin)!=sizeof src)return 1;
-    for(int f=0;f<150;f++){
+    for(int f=0;f<1080;f++){
         render(f/30.);
         if(fwrite(frame,1,sizeof frame,stdout)!=sizeof frame)return 2;
     }

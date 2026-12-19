@@ -340,6 +340,11 @@ html[data-theme='dark'] .house { background: #17100C; }
 .hero-text :focus-visible, .pub-foot :focus-visible { outline:3px solid var(--house-focus); outline-offset:4px; }
 .hero .hero-lead { border-inline-start:2px solid var(--house-line); padding-inline-start:1rem; }
 .portrait-stage { position:relative; overflow:hidden; }
+  .portrait-toggle { position:absolute; z-index:1; bottom:.6rem; left:.6rem; width:2.5rem; height:2.5rem;
+    cursor:pointer; border-radius:50%; border:1px solid #ba965a; background:#1c100bce; color:#ffe9bc;
+    padding:0; text-align:center; font:16px/1 system-ui; }
+  .portrait-toggle[hidden] { display:none; }
+  .portrait-toggle:focus-visible { outline:2px solid #ffedba; outline-offset:3px; }
 .portrait-stage picture { display:block; }
 .portrait-stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
   object-position:50% 18%; opacity:0; pointer-events:none; transition:opacity .13s; }

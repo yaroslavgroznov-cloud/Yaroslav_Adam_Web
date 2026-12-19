@@ -91,8 +91,9 @@ export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement 
                   alt={t('home.portrait_alt')} fetchPriority="high" decoding="async"
                 />
               </picture>
-              <video ref={portrait} data-clip="/img/adam-greeting-v1.mp4" muted playsInline
+              <video ref={portrait} data-clip="/img/adam-living-v2.mp4" muted playsInline loop
                 preload="none" aria-hidden="true" disablePictureInPicture />
+              <button type="button" className="portrait-toggle" hidden />
               </div>
             </div>
             <figcaption>{t('home.portrait_note')}</figcaption>
