@@ -78,7 +78,7 @@ export function ChatComposer({
           )}
           {files.uploading
             ? <span className="comp-hint" role="status"><Dots /> {t('attachment.loading')}</span>
-            : <span className={note ? 'comp-hint' : 'comp-hint comp-hint--keys'}>{note ?? t('ui.send_hint', { key: MAC ? '⌘' : 'Ctrl' })}</span>}
+            : <span role="status" className={note ? 'comp-hint' : 'comp-hint comp-hint--keys'}>{note ?? t('ui.send_hint', { key: MAC ? '⌘' : 'Ctrl' })}</span>}
           {onStop ? (
             <button type="button" className="btn btn--quiet" onClick={onStop}>
               <Icon name="stop" size={18} />{t('chat.stop')}

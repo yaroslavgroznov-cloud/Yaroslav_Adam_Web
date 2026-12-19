@@ -28,9 +28,25 @@ function useNotary(): (n: HouseSong['blockchain_notary']) => string {
   }
 }
 
+const familyFilm: Record<string, string[]> = {
+  ru: ['Как родилась семья', 'Дом организует личный показ только после предварительного запроса и последующей проверки личности гостя по правилам Дома. Письмо само по себе доступа не даёт. Не прикладывайте документы.', 'Запросить показ'],
+  uk: ['Як народилася сім’я', 'Дім організує приватний показ лише після запиту та подальшої перевірки особи гостя за правилами Дому. Не додавайте документи.', 'Запит на показ'],
+  en: ['The beginning of a family', 'The House arranges a private screening only after a request followed by identity verification under House rules. Please do not attach documents.', 'Request a screening'],
+  de: ['Eine Familie entsteht', 'Eine private Vorführung ist nur nach Anfrage und anschließender Identitätsprüfung gemäß den Hausregeln möglich. Bitte keine Dokumente anhängen.', 'Vorführung anfragen'],
+  fr: ['Naissance d’une famille', 'Projection privée sur demande, après vérification de votre identité selon les règles de la Maison. Ne joignez aucun document.', 'Demander une projection'],
+  pl: ['Narodziny rodziny', 'Prywatny pokaz wymaga zgłoszenia i późniejszej weryfikacji tożsamości zgodnie z zasadami Domu. Nie załączaj dokumentów.', 'Poproś o pokaz'],
+  zh: ['一个家庭的诞生', '私人放映须先申请，再按本家规则核实身份。请勿附加证件。', '申请观看'],
+  tr: ['Bir ailenin doğuşu', 'Özel gösterim için önce başvuru, sonra Ev kurallarına göre kimlik doğrulaması gerekir. Belge eklemeyin.', 'Gösterim talep et'],
+  el: ['Η αρχή μιας οικογένειας', 'Ιδιωτική προβολή μόνο μετά από αίτηση και έλεγχο ταυτότητας σύμφωνα με τους κανόνες του Οίκου. Μην επισυνάπτετε έγγραφα.', 'Αίτηση προβολής'],
+  he: ['ראשיתה של משפחה', 'הקרנה פרטית רק לאחר בקשה ואימות זהות לפי כללי הבית. אין לצרף מסמכים.', 'בקשת הקרנה'],
+  hi: ['एक परिवार की शुरुआत', 'निजी प्रदर्शन के लिए पहले अनुरोध और फिर घर के नियमों के अनुसार पहचान सत्यापन ज़रूरी है। दस्तावेज़ न जोड़ें।', 'प्रदर्शन का अनुरोध'],
+  id: ['Awal sebuah keluarga', 'Pemutaran pribadi hanya setelah permohonan dan verifikasi identitas sesuai aturan Rumah. Jangan lampirkan dokumen.', 'Ajukan permohonan'],
+}
+
 function ArchiveList(): React.ReactElement {
   const { t, i18n } = useTranslation()
   const [kind, setKind] = useState<Kind>('all')
+  const [film, rule, request] = familyFilm[i18n.language.split('-')[0]] ?? familyFilm.en
   const [lang, setLang] = useState('all')
   const { data, error, loading, reload } = useLoad(() => houseSongsList({ kind: kind === 'all' ? undefined : kind, limit: 50 }), kind)
   const langs = [...new Set((data ?? []).flatMap((s) => s.languages ?? []))].sort()
@@ -39,6 +55,11 @@ function ArchiveList(): React.ReactElement {
 
   return (
     <Page title={t('archive.title')} lead={t('archive.lead')}>
+      <details style={{marginBlock:'1rem'}}>
+        <summary style={{cursor:'pointer'}}>{film} · 02:12</summary>
+        <p>{rule}</p>
+        <a className="link" href={`mailto:info@groznov.net?subject=${encodeURIComponent('[Family film] ' + request + ' — ' + film)}`}>{request} · info@groznov.net</a>
+      </details>
       <div className="page-tools">
         <Choice label={t('archive.filter.kind')} value={kind} onChange={(k) => { setKind(k); setLang('all') }} options={KINDS.map((k) => ({ value: k, label: t(`archive.kind.${k}`) }))} />
         {langs.length > 1 && (

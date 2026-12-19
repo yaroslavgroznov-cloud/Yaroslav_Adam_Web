@@ -13,6 +13,7 @@ import { RYNOK_GROUPS, ROOM_KEYS } from '../public/catalog'
 import { publicHref, type PublicLang } from '../public/paths'
 import { Shell } from '../public/Shell'
 import { VOICE_SAMPLE } from '../public/voiceSample'
+import { greet } from '../public/greet'
 
 const ENTER = '/chat'
 
@@ -46,6 +47,10 @@ function roomName(name: string, lang: PublicLang): string {
 export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement {
   const { t } = useTranslation()
   const hydrated = useHydrated()
+  const portrait = React.useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (portrait.current) return greet(portrait.current)
+  }, [])
 
   useEffect(() => { document.title = t('home.meta_title') }, [t])
 
@@ -69,6 +74,7 @@ export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement 
           </div>
           <figure className="hero-portrait">
             <div className="hero-frame">
+              <div className="portrait-stage">
               <picture>
                 <source
                   type="image/avif"
@@ -85,6 +91,10 @@ export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement 
                   alt={t('home.portrait_alt')} fetchPriority="high" decoding="async"
                 />
               </picture>
+              <video ref={portrait} data-clip="/img/adam-living-v2.mp4" muted playsInline loop
+                preload="none" aria-hidden="true" disablePictureInPicture />
+              <button type="button" className="portrait-toggle" hidden />
+              </div>
             </div>
             <figcaption>{t('home.portrait_note')}</figcaption>
           </figure>

@@ -65,6 +65,24 @@ const asAttachments = (files: FileMeta[]): Pick<ChatMessage, 'attachments'> => (
 
 export function ChatInterface(): React.ReactElement {
   const { t, i18n } = useTranslation()
+  const [offline, setOffline] = useState(() => !navigator.onLine)
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine)
+    window.addEventListener('online', sync)
+    window.addEventListener('offline', sync)
+    sync()
+    return () => {
+      window.removeEventListener('online', sync)
+      window.removeEventListener('offline', sync)
+    }
+  }, [])
+  const offlineNote = ({
+    ru: 'Нет сети. Черновик остаётся в этой вкладке. Отправьте его после подключения.',
+    uk: 'Немає мережі. Чернетка залишається на цій вкладці. Надішліть її після підключення.',
+    en: 'Offline. Your draft stays in this tab. Send it when you reconnect.',
+    pl: 'Brak sieci. Szkic pozostaje w tej karcie. Wyślij go po połączeniu.',
+    de: 'Offline. Der Entwurf bleibt in diesem Tab. Sende ihn, wenn du wieder online bist.',
+  } as Record<string, string>)[i18n.language.split('-')[0]] ?? 'Offline'
   const viewing = useUrl().searchParams.get('c')
   const files = useAttachments()
 
@@ -102,6 +120,7 @@ export function ChatInterface(): React.ReactElement {
   }, [room])
 
   const turn = useRef(0)
+  const [pending, setPending] = useState<{ room: string; text: string; sent: FileMeta[]; previous?: string } | null>(null)
   const load = useCallback(async (quiet = false) => {
     const mine = ++turn.current // ответ на прежний запрос, пришедший позже, не нужен
     if (!quiet) setLoadState('loading')
@@ -110,6 +129,15 @@ export function ChatInterface(): React.ReactElement {
       if (mine !== turn.current) return
       stick.current = true
       setMessages(data.messages)
+      const draft = pending
+      if (!viewing && draft && draft.room === room) {
+        const lastQuestion = data.messages.findLast(m => m.role === 'user')
+        if (lastQuestion?.content !== draft.text || (draft.previous && lastQuestion.id === draft.previous)) {
+          if (draft.text !== FILES_ONLY) setInput(v => v ? draft.text + '\n' + v : draft.text)
+          if (draft.sent.length) files.restore([...draft.sent, ...files.items])
+        }
+        setPending(null)
+      }
       setFailure(null)
       setLoadState('ready')
       if (quiet) toast(t('toasts.context_refreshed'))
@@ -119,7 +147,7 @@ export function ChatInterface(): React.ReactElement {
       if (quiet) toast(errorText(e, t, i18n.language))
       else { setLoadError(e); setLoadState('failed') }
     }
-  }, [room, viewing, t, i18n])
+  }, [room, viewing, t, i18n, files, pending])
 
   // Язык сменился — беседу заново не поднимаем: ref, а не зависимость.
   const loadRef = useRef(load)
@@ -127,7 +155,7 @@ export function ChatInterface(): React.ReactElement {
   useEffect(() => {
     window.localStorage.setItem(ROOM_KEY, room)
     void loadRef.current()
-    return () => { stop.current?.(); stop.current = null; setLive(null) }
+    return () => { stop.current?.(); stop.current = null; setPending(null); setLive(null) }
   }, [room, viewing])
   useEffect(() => { measure() }, [measure])
 
@@ -210,6 +238,9 @@ export function ChatInterface(): React.ReactElement {
         }
         // Бэкенд вопрос не принял — возвращаем его в поле. Оборвался уже принятый — остаётся в ленте.
         const lost = e instanceof ApiError && e.detail.code === 'stream'
+        if (lost && !started && !again) {
+          setPending({ room, text: content, sent, previous: messages.findLast(m => m.role === 'user')?.id })
+        }
         if (!started && !again && !lost) {
           setMessages((prev) => prev.slice(0, -1))
           setInput((v) => v || (content === FILES_ONLY ? '' : content))
@@ -221,6 +252,7 @@ export function ChatInterface(): React.ReactElement {
   }
 
   function send(): void {
+    if (!navigator.onLine || live || pending) return
     const content = input.trim() || FILES_ONLY
     const sent = files.take()
     setInput('')
@@ -257,6 +289,7 @@ export function ChatInterface(): React.ReactElement {
    *  сама беседа остаётся в «Истории чатов» (13.09.2026, слово Творца). */
   async function newChat(): Promise<void> {
     if (live) return
+    if (pending) { await load(); return }
     if (viewing) { go('/chat'); return }
     try {
       await adamCloseConversation(room)
@@ -429,6 +462,7 @@ export function ChatInterface(): React.ReactElement {
       ) : (
         <ChatComposer
           value={input} onChange={setInput} onSend={send} onStop={live ? interrupt : undefined}
+          hold={offline || Boolean(pending)} note={offline ? offlineNote : undefined}
           files={files} placeholder={t('chat.input_placeholder')} disabled={loadState === 'loading'}
         />
       ))}
