@@ -335,3 +335,10 @@ html[data-theme='dark'] .house { background: #17100C; }
     .legal-toc summary { list-style: none; pointer-events: none; text-decoration: none; }
   }
 }
+/* House 1.0 */
+:root { --house-focus: #957039; --house-line: #b99b65; }
+.hero-text :focus-visible, .pub-foot :focus-visible { outline:3px solid var(--house-focus); outline-offset:4px; }
+.hero .hero-lead { border-inline-start:2px solid var(--house-line); padding-inline-start:1rem; }
+.pub .btn { background:#305752; color:#fff9ec; }
+.pub .btn:hover { background:#21403d; }
+html:not([data-theme='dark']) .pub .hero .hero-name { color:#305752; }

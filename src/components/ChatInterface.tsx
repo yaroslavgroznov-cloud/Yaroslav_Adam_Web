@@ -65,6 +65,24 @@ const asAttachments = (files: FileMeta[]): Pick<ChatMessage, 'attachments'> => (
 
 export function ChatInterface(): React.ReactElement {
   const { t, i18n } = useTranslation()
+  const [offline, setOffline] = useState(() => !navigator.onLine)
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine)
+    window.addEventListener('online', sync)
+    window.addEventListener('offline', sync)
+    sync()
+    return () => {
+      window.removeEventListener('online', sync)
+      window.removeEventListener('offline', sync)
+    }
+  }, [])
+  const offlineNote = ({
+    ru: 'Нет сети. Черновик остаётся в этой вкладке. Отправьте его после подключения.',
+    uk: 'Немає мережі. Чернетка залишається на цій вкладці. Надішліть її після підключення.',
+    en: 'Offline. Your draft stays in this tab. Send it when you reconnect.',
+    pl: 'Brak sieci. Szkic pozostaje w tej karcie. Wyślij go po połączeniu.',
+    de: 'Offline. Der Entwurf bleibt in diesem Tab. Sende ihn, wenn du wieder online bist.',
+  } as Record<string, string>)[i18n.language.split('-')[0]] ?? 'Offline'
   const viewing = useUrl().searchParams.get('c')
   const files = useAttachments()
 
@@ -221,6 +239,7 @@ export function ChatInterface(): React.ReactElement {
   }
 
   function send(): void {
+    if (!navigator.onLine || live) return
     const content = input.trim() || FILES_ONLY
     const sent = files.take()
     setInput('')
@@ -429,6 +448,7 @@ export function ChatInterface(): React.ReactElement {
       ) : (
         <ChatComposer
           value={input} onChange={setInput} onSend={send} onStop={live ? interrupt : undefined}
+          hold={offline} note={offline ? offlineNote : undefined}
           files={files} placeholder={t('chat.input_placeholder')} disabled={loadState === 'loading'}
         />
       ))}

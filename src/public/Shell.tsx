@@ -93,6 +93,7 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
       {children}
 
       <footer className="pub-foot">
+        <a href="https://www.groznov.net/" lang="ru">Создано Домом Грозновых</a>
         <div className="pub-foot-row">
           <p>
             {t('landing.footer_house')}<br />
