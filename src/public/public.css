@@ -339,12 +339,13 @@ html[data-theme='dark'] .house { background: #17100C; }
 :root { --house-focus: #957039; --house-line: #b99b65; }
 .hero-text :focus-visible, .pub-foot :focus-visible { outline:3px solid var(--house-focus); outline-offset:4px; }
 .hero .hero-lead { border-inline-start:2px solid var(--house-line); padding-inline-start:1rem; }
+.portrait-stage { position:relative; overflow:hidden; }
+.portrait-stage picture { display:block; }
+.portrait-stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  object-position:50% 18%; opacity:0; pointer-events:none; transition:opacity .13s; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-frame picture { display:block; overflow:hidden; }
-  .hero-frame img { animation: portrait 4.8s ease-in-out; transform-origin:50% 30%; }
   .hero-frame::after { content:''; position:absolute; inset:8px; pointer-events:none;
     background:radial-gradient(ellipse at 8% 60%, #ffd19166, transparent 65%);
     mix-blend-mode:screen; opacity:0; animation:candle 4.8s ease-in-out; }
-  @keyframes portrait { 53% { transform:scale(1.019) translateY(-.25%); filter:brightness(1.035); } }
   @keyframes candle { 28%,68% { opacity:.45; } 41%,75% { opacity:.24; } 58% { opacity:.57; } }
 }
