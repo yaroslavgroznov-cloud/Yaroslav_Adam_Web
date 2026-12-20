@@ -88,7 +88,6 @@
     "boundary_what_is": "Adam adalah layanan IT: teman bicara berbasis model bahasa. Bukan ahli astrologi, bukan dokter, bukan pengacara, bukan penasihat keuangan, bukan psikoterapis. Semua «kabinet» adalah sudut pandang tematik dari percakapan, bukan layanan profesional.",
     "boundary_diagnoses": "Tidak ada diagnosis medis dan pengobatan. Untuk masalah kesehatan — temui dokter yang nyata.",
     "boundary_crisis": "Dalam krisis, Adam mengarahkan ke orang yang nyata. Hotline selalu di baris pertama.",
-
     "boundary_no_predictions": "Tidak ada ramalan peristiwa, tenggat, kematian, penyakit, perceraian. Adam berbicara tentang ritme dan metafora, bukan tentang masa depan sebagai fakta.",
     "boundary_no_death": "Tidak ada ramalan kematian, penyakit, perceraian. Itu zona abu-abu.",
     "cta_repeat_line": "Jika ada yang beresonansi — masuk saja.",
@@ -447,15 +446,16 @@
     "intro": "Kanal suara langsung. Ruangan tenang lebih baik. Ketuk «Sambungkan» dan izinkan mikrofon.",
     "phase_idle": "Siap mulai.",
     "phase_requesting": "Meminta sesi…",
-    "phase_connecting": "Menyambung…",
-    "phase_live": "Tersambung — bicara.",
+    "phase_listening": "Tersambung — bicara.",
+    "phase_hearing": "Aku mendengarkan…",
+    "phase_thinking": "Aku berpikir…",
+    "phase_speaking": "Aku berbicara.",
     "phase_closed": "Panggilan berakhir.",
     "connect_btn": "Sambungkan",
     "hangup_btn": "Tutup",
     "session_failed": "Tidak bisa mendapat sesi.",
     "connect_failed": "Tidak bisa tersambung.",
-    "ios_pwa_warning": "Di iPhone, suara hanya berfungsi saat Adam dibuka sebagai aplikasi. Tutup halaman ini, di Safari ketuk «Share» → «Add to Home Screen», buka ikon itu dan coba lagi.",
-    "webrtc_failed_ice": "WebRTC gagal (ICE) — coba lagi atau buka DevTools console."
+    "turn_failed": "Aku tidak menangkapnya — tolong ulangi."
   },
   "toasts": {
     "context_refreshed": "Konteks disegarkan.",
