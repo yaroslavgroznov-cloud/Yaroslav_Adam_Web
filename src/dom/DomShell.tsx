@@ -34,6 +34,8 @@ const SCALES: { v: FontScale; key: string; size: string }[] = [
 /** Что чат добавляет в колонку. На остальных страницах этого нет. */
 export interface ChatSide {
   onNew: () => void
+  /** Голос открывает сам разговор: после него он перечитывает нить. */
+  onVoice: () => void
   dialog: SideEntry[]
   foot: React.ReactNode
 }
@@ -152,7 +154,7 @@ export function DomShell({ title, fixed, chat, tools, children }: {
       key: 'talk',
       items: [
         { key: 'history', label: t('sidebar.history'), icon: 'history', onClick: () => setOpen('history') },
-        { key: 'voice', label: t('headerActions.voice'), icon: 'voice', onClick: () => setOpen('voice') },
+        { key: 'voice', label: t('headerActions.voice'), icon: 'voice', onClick: chat?.onVoice ?? (() => setOpen('voice')) },
         ...(chat?.dialog.filter((i) => i.key === 'search') ?? []),
       ],
     },

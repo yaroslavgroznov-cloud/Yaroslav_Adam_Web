@@ -574,6 +574,8 @@
     "phase_thinking": "Düşünüyorum…",
     "phase_speaking": "Konuşuyorum.",
     "phase_closed": "Görüşme sona erdi.",
+    "choose": "Adam'ın sesi: dokun ve dinle",
+    "option": "Ses {{n}}",
     "connect_btn": "Bağlan",
     "hangup_btn": "Kapat",
     "session_failed": "Oturum alınamadı.",

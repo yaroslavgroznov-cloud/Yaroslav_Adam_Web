@@ -6,6 +6,10 @@ export interface VoiceTurn {
   content: string
 }
 
+/** Голоса Адама; список держит бэкенд (GOLOSA), порядок = «Голос 1, 2, 3». */
+export const VOICES = ['adam', 'adam2', 'adam3'] as const
+export type VoiceName = (typeof VOICES)[number]
+
 export type VoiceEvent =
   | { t: 'heard'; text: string }
   | { t: 'say'; text: string; audio: string | null }
@@ -26,10 +30,11 @@ export async function voiceSessionCreate(opts: { cabinet_session_id?: number } =
 /** Один ход: сказанное уходит звуком, ответ приходит строками NDJSON по мере готовности. */
 export async function* voiceTurn(
   wav: ArrayBuffer,
-  opts: { cabinet_session_id?: number; history?: VoiceTurn[]; signal?: AbortSignal },
+  opts: { voice: VoiceName; cabinet_session_id?: number; history?: VoiceTurn[]; signal?: AbortSignal },
 ): AsyncGenerator<VoiceEvent> {
   const form = new FormData()
   form.append('audio', new Blob([wav], { type: 'audio/wav' }), 'rech.wav')
+  form.append('golos', opts.voice)
   if (opts.cabinet_session_id !== undefined) {
     form.append('cabinet_session_id', String(opts.cabinet_session_id))
     form.append('istoriya', JSON.stringify((opts.history ?? []).slice(-20)))

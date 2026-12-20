@@ -327,6 +327,8 @@ button.file { cursor: pointer; }
 .comp .files { padding: 0.75rem 0.9rem 0; }
 .comp-row { display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.45rem 0.45rem; }
 .comp-row .btn { margin-inline-start: auto; min-height: 2.75rem; gap: 0.5rem; font-size: 1.0625rem; padding-inline: 1.2rem; }
+.comp-row .btn + .btn { margin-inline-start: 0.25rem; }
+@media (max-width: 26rem) { .comp-row .btn { padding-inline: 0.7rem; gap: 0.35rem; font-size: 1rem; } }
 .comp-hint { color: var(--ink-2); font-size: 1rem; padding-inline: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 40rem), (pointer: coarse) { .comp-hint--keys { display: none; } }
 
@@ -390,6 +392,8 @@ html[data-theme='dark'] audio { color-scheme: dark; }
 @keyframes ring { 50% { inset: -14px; opacity: 0; } }
 .voice-state { font-size: 1.3125rem; color: var(--head); }
 .voice-said { margin: .5rem auto 0; max-width: 34rem; max-height: 9rem; overflow-y: auto; overflow-wrap: anywhere; opacity: .75; }
+.voice-pick { margin: 1rem auto; max-width: 24rem; text-align: center; }
+.voice-pick p { margin-bottom: .4rem; }
 .voice-said--adam { opacity: 1; color: var(--head); }
 
 /* ── Стол ── */

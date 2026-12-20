@@ -451,6 +451,8 @@
     "phase_thinking": "Aku berpikir…",
     "phase_speaking": "Aku berbicara.",
     "phase_closed": "Panggilan berakhir.",
+    "choose": "Suara Adam: ketuk dan dengarkan",
+    "option": "Suara {{n}}",
     "connect_btn": "Sambungkan",
     "hangup_btn": "Tutup",
     "session_failed": "Tidak bisa mendapat sesi.",

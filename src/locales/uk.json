@@ -536,6 +536,8 @@
     "phase_thinking": "Думаю…",
     "phase_speaking": "Говорю.",
     "phase_closed": "Дзвінок завершено.",
+    "choose": "Голос Адама: натисни й послухай",
+    "option": "Голос {{n}}",
     "connect_btn": "З'єднати",
     "hangup_btn": "Покласти",
     "session_failed": "Не вдалося отримати сесію.",

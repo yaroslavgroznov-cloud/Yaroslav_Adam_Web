@@ -1,6 +1,6 @@
 // Разговор: микрофон слушает всё время, ход уходит в Дом, ответ звучит по предложениям.
 // Заговорил человек — Адам замолкает, как живой собеседник.
-import { voiceTurn, type VoiceTurn } from '../api/voice'
+import { voiceTurn, type VoiceName, type VoiceTurn } from '../api/voice'
 import { Vad, toWav16k } from './vad'
 
 export type CallState = 'listening' | 'hearing' | 'thinking' | 'speaking'
@@ -16,6 +16,7 @@ export interface CallHooks {
 export class Call {
   private readonly ctx: AudioContext
   private readonly hooks: CallHooks
+  private readonly voice: VoiceName
   private readonly cabinet?: number
   private mic?: MediaStream
   private node?: AudioWorkletNode
@@ -28,8 +29,9 @@ export class Call {
   private closed = false
 
   /** Создавать прямо в обработчике щелчка: иначе iPhone не даст звука. */
-  constructor(hooks: CallHooks, cabinet?: number) {
+  constructor(hooks: CallHooks, voice: VoiceName, cabinet?: number) {
     this.hooks = hooks
+    this.voice = voice
     this.cabinet = cabinet
     this.ctx = new AudioContext()
     void this.ctx.resume()
@@ -95,7 +97,7 @@ export class Call {
     }
     try {
       const wav = toWav16k(pcm, this.ctx.sampleRate)
-      for await (const ev of voiceTurn(wav, { cabinet_session_id: this.cabinet, history: this.history, signal: turn.signal })) {
+      for await (const ev of voiceTurn(wav, { voice: this.voice, cabinet_session_id: this.cabinet, history: this.history, signal: turn.signal })) {
         if (turn.signal.aborted) break
         if (ev.t === 'heard' && ev.text) {
           this.history.push({ role: 'user', content: ev.text })

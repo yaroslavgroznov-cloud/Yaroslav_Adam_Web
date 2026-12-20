@@ -451,6 +451,8 @@
     "phase_thinking": "正在思考…",
     "phase_speaking": "正在说话。",
     "phase_closed": "通话结束。",
+    "choose": "亚当的声音：点击试听",
+    "option": "声音 {{n}}",
     "connect_btn": "连接",
     "hangup_btn": "挂断",
     "session_failed": "无法获取会话。",

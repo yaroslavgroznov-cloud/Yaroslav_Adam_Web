@@ -239,6 +239,8 @@
     "phase_thinking": "Je réfléchis…",
     "phase_speaking": "Je parle.",
     "phase_closed": "Appel terminé.",
+    "choose": "La voix d’Adam : touche pour écouter",
+    "option": "Voix {{n}}",
     "connect_btn": "Connecter",
     "hangup_btn": "Raccrocher",
     "session_failed": "Impossible d'obtenir la session.",

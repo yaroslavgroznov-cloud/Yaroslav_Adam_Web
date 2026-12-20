@@ -422,6 +422,8 @@
     "phase_thinking": "אני חושב…",
     "phase_speaking": "אני מדבר.",
     "phase_closed": "השיחה הסתיימה.",
+    "choose": "הקול של אדם: הקש והאזן",
+    "option": "קול {{n}}",
     "connect_btn": "התחבר",
     "hangup_btn": "נתק",
     "session_failed": "לא ניתן לקבל סשן.",

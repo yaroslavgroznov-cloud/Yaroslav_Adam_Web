@@ -422,6 +422,8 @@
     "phase_thinking": "Σκέφτομαι…",
     "phase_speaking": "Μιλάω.",
     "phase_closed": "Η κλήση τελείωσε.",
+    "choose": "Η φωνή του Αδάμ: πάτα και άκου",
+    "option": "Φωνή {{n}}",
     "connect_btn": "Σύνδεση",
     "hangup_btn": "Κλείσιμο",
     "session_failed": "Αδυναμία λήψης συνεδρίας.",

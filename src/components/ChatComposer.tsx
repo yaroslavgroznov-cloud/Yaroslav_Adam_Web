@@ -14,6 +14,8 @@ interface Props {
   onSend: () => void
   /** Есть — вместо «Отправить» стоит «Остановить». */
   onStop?: () => void
+  /** Есть — рядом с «Отправить» стоит «Голос». */
+  onVoice?: () => void
   files: Attachments
   placeholder: string
   /** Отправка сейчас невозможна, но писать можно. */
@@ -25,7 +27,7 @@ interface Props {
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
 
 export function ChatComposer({
-  value, onChange, onSend, onStop, files, placeholder, hold, disabled, note,
+  value, onChange, onSend, onStop, onVoice, files, placeholder, hold, disabled, note,
 }: Props): React.ReactElement {
   const { t } = useTranslation()
   const area = useRef<HTMLTextAreaElement | null>(null)
@@ -79,6 +81,11 @@ export function ChatComposer({
           {files.uploading
             ? <span className="comp-hint" role="status"><Dots /> {t('attachment.loading')}</span>
             : <span role="status" className={note ? 'comp-hint' : 'comp-hint comp-hint--keys'}>{note ?? t('ui.send_hint', { key: MAC ? '⌘' : 'Ctrl' })}</span>}
+          {onVoice && !onStop && (
+            <button type="button" className="btn btn--quiet" onClick={onVoice} disabled={disabled} title={t('headerActions.voice')}>
+              <Icon name="voice" size={18} />{t('cabinets.voice_btn')}
+            </button>
+          )}
           {onStop ? (
             <button type="button" className="btn btn--quiet" onClick={onStop}>
               <Icon name="stop" size={18} />{t('chat.stop')}

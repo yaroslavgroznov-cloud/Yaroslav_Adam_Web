@@ -422,6 +422,8 @@
     "phase_thinking": "सोच रहा हूँ…",
     "phase_speaking": "बोल रहा हूँ।",
     "phase_closed": "कॉल समाप्त।",
+    "choose": "एडम की आवाज़: दबाओ और सुनो",
+    "option": "आवाज़ {{n}}",
     "connect_btn": "कनेक्ट",
     "hangup_btn": "रखो",
     "session_failed": "सत्र नहीं मिला।",

@@ -29,6 +29,7 @@ import { IosInstallHint } from './IosInstallHint'
 import { AdamName, FILES_ONLY, MessageBubble } from './MessageBubble'
 import { ShareToRod } from './ShareToRod'
 import { RoomPicker } from './RoomPicker'
+import { VoiceModal } from './VoiceModal'
 
 const ROOM_KEY = 'adam.currentRoom'
 const DEFAULT_ROOM = 'vostochnoslavyanskaya'
@@ -103,6 +104,7 @@ export function ChatInterface(): React.ReactElement {
   const [search, setSearch] = useState<string | null>(null)
   const [away, setAway] = useState(false)
   const [drop, setDrop] = useState(false)
+  const [voice, setVoice] = useState(false)
 
   const feed = useRef<HTMLDivElement | null>(null)
   const stick = useRef(true)
@@ -329,6 +331,7 @@ export function ChatInterface(): React.ReactElement {
       title={t('header.title')} fixed tools={picker}
       chat={{
         onNew: () => void newChat(),
+        onVoice: () => setVoice(true),
         dialog: [
           { key: 'search', label: t('headerActions.search'), icon: 'search', on: search !== null, disabled: empty, onClick: () => setSearch((v) => (v === null ? '' : null)) },
           { key: 'copy', label: t('sidebar.copy_dialog'), icon: 'copy', disabled: empty, onClick: () => { void copyText(asMarkdown()).then((ok) => toast(t(ok ? 'toasts.dialog_copied' : 'toasts.copy_failed'))) } },
@@ -461,11 +464,13 @@ export function ChatInterface(): React.ReactElement {
         </div>
       ) : (
         <ChatComposer
-          value={input} onChange={setInput} onSend={send} onStop={live ? interrupt : undefined}
+          value={input} onChange={setInput} onSend={send} onStop={live ? interrupt : undefined} onVoice={() => setVoice(true)}
           hold={offline || Boolean(pending)} note={offline ? offlineNote : undefined}
           files={files} placeholder={t('chat.input_placeholder')} disabled={loadState === 'loading'}
         />
       ))}
+      {/* Сказанное голосом бэкенд пишет в ту же нить — закрыли окно, показываем. */}
+      {voice && <VoiceModal onClose={() => { setVoice(false); if (!live) void load(true) }} />}
     </DomShell>
   )
 }

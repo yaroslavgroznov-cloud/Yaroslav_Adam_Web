@@ -351,6 +351,8 @@
     "phase_thinking": "Ich denke nach…",
     "phase_speaking": "Ich spreche.",
     "phase_closed": "Anruf beendet.",
+    "choose": "Adams Stimme: antippen und anhören",
+    "option": "Stimme {{n}}",
     "connect_btn": "Verbinden",
     "hangup_btn": "Auflegen",
     "session_failed": "Sitzung konnte nicht geholt werden.",
