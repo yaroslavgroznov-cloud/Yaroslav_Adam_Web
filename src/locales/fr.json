@@ -234,16 +234,15 @@
     "intro": "Canal vocal direct. Une pièce calme est préférable. Touche « Connecter » et autorise le micro.",
     "phase_idle": "Prêt à commencer.",
     "phase_requesting": "Demande de session…",
-    "phase_listening": "En ligne — parle.",
-    "phase_hearing": "Je t'écoute…",
-    "phase_thinking": "Je réfléchis…",
-    "phase_speaking": "Je parle.",
+    "phase_connecting": "Connexion…",
+    "phase_live": "En ligne — parle.",
     "phase_closed": "Appel terminé.",
     "connect_btn": "Connecter",
     "hangup_btn": "Raccrocher",
     "session_failed": "Impossible d'obtenir la session.",
     "connect_failed": "Connexion impossible.",
-    "turn_failed": "Je n'ai pas bien entendu — répète, s'il te plaît."
+    "ios_pwa_warning": "Sur iPhone, la voix ne fonctionne que si Adam est ouvert comme une application. Ferme cette page, dans Safari touche « Partager » → « Sur l'écran d'accueil », ouvre l'icône et réessaie.",
+    "webrtc_failed_ice": "WebRTC échoué (ICE) — réessaie ou ouvre la console DevTools."
   },
   "toasts": {
     "context_refreshed": "Contexte actualisé.",
@@ -432,6 +431,7 @@
     "boundary_what_is": "Adam est un service informatique : un interlocuteur IA fondé sur des modèles de langage. Ni astrologue, ni médecin, ni juriste, ni conseiller financier, ni psychothérapeute. Tous les « cabinets » sont des angles thématiques de conversation, pas des services professionnels.",
     "boundary_diagnoses": "Aucun diagnostic médical, aucun traitement. Pour les questions de santé — consulte un médecin en chair et en os.",
     "boundary_crisis": "En situation de crise, Adam conduit vers un être humain. La ligne d'aide figure toujours en premier.",
+
     "boundary_no_predictions": "Aucune prédiction d'événements, de délais, de mort, de maladie, de divorce. Adam parle de rythmes et de métaphores, pas de l'avenir comme d'un fait.",
     "boundary_no_death": "Aucun pronostic sur la mort, la maladie, le divorce. C'est une zone grise.",
     "cta_repeat_line": "Si quelque chose résonne — entre.",

@@ -88,6 +88,7 @@
     "boundary_what_is": "亚当是一项IT服务：基于语言模型的AI对话伙伴。不是占星师，不是医生，不是律师，不是财务顾问，不是心理治疗师。所有「房间」均为对话的主题视角，而非专业服务。",
     "boundary_diagnoses": "不做医疗诊断，不提供治疗。关于健康的问题——请咨询真正的医生。",
     "boundary_crisis": "在危机中，亚当会引领你走向真实的人。热线永远是第一行。",
+
     "boundary_no_predictions": "不预测事件、期限、死亡、疾病、离婚。亚当谈论节律与隐喻，不把未来当作既定事实。",
     "boundary_no_death": "不预言死亡、疾病、离婚。这是灰色地带。",
     "cta_repeat_line": "如果有什么触动了你——进来吧。",
@@ -446,16 +447,15 @@
     "intro": "直接语音通道。安静的房间最好。点击「连接」并允许使用麦克风。",
     "phase_idle": "准备开始。",
     "phase_requesting": "正在请求会话…",
-    "phase_listening": "已连接 — 请说。",
-    "phase_hearing": "正在听你说…",
-    "phase_thinking": "正在思考…",
-    "phase_speaking": "正在说话。",
+    "phase_connecting": "连接中…",
+    "phase_live": "已连接 — 请说。",
     "phase_closed": "通话结束。",
     "connect_btn": "连接",
     "hangup_btn": "挂断",
     "session_failed": "无法获取会话。",
     "connect_failed": "无法连接。",
-    "turn_failed": "没听清，请再说一遍。"
+    "ios_pwa_warning": "在 iPhone 上，语音仅在亚当作为应用打开时可用。关闭此页，在 Safari 中点「分享」→「添加到主屏幕」，打开图标后重试。",
+    "webrtc_failed_ice": "WebRTC 连接失败（ICE）— 再试一次，或打开 DevTools 控制台查看。"
   },
   "toasts": {
     "context_refreshed": "上下文已刷新。",

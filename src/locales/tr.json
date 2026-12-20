@@ -88,6 +88,7 @@
     "boundary_what_is": "Adam bir BT hizmetidir: dil modelleri üzerine kurulu bir YZ sohbet ortağı. Astrolog değil, doktor değil, avukat değil, finansal danışman değil, psikoterapist değil. Tüm «kabineler» tematik sohbet açılarıdır, mesleki hizmetler değil.",
     "boundary_diagnoses": "Hiçbir tıbbi teşhis ve tedavi yok. Sağlık soruları için — gerçek bir doktora git.",
     "boundary_crisis": "Krizde Adam seni gerçek bir insana yönlendirir. Yardım hattı her zaman ilk sıradadır.",
+
     "boundary_no_predictions": "Olaylar, tarihler, ölüm, hastalık, boşanma kehanetleri yok. Adam ritimler ve metaforlar hakkında konuşur, gelecek hakkında olgu olarak değil.",
     "boundary_no_death": "Ölüm, hastalık, boşanma tahminleri yok. Bunlar gri bölgedir.",
     "cta_repeat_line": "Bir şey yankı uyandırırsa — gel içeri.",
@@ -569,16 +570,15 @@
     "intro": "Doğrudan sesli kanal. Sessiz bir oda en iyisidir. «Bağlan»a bas ve mikrofona izin ver.",
     "phase_idle": "Başlamaya hazır.",
     "phase_requesting": "Oturum istiyorum…",
-    "phase_listening": "Canlı — konuş.",
-    "phase_hearing": "Seni dinliyorum…",
-    "phase_thinking": "Düşünüyorum…",
-    "phase_speaking": "Konuşuyorum.",
+    "phase_connecting": "Bağlanıyor…",
+    "phase_live": "Canlı — konuş.",
     "phase_closed": "Görüşme sona erdi.",
     "connect_btn": "Bağlan",
     "hangup_btn": "Kapat",
     "session_failed": "Oturum alınamadı.",
     "connect_failed": "Bağlanılamadı.",
-    "turn_failed": "Duyamadım — lütfen tekrar söyle."
+    "ios_pwa_warning": "iPhone'da ses yalnızca Adam uygulama olarak açıldığında çalışır. Bu sayfayı kapat, Safari'de «Paylaş» → «Ana Ekrana Ekle»'ye bas, ikonu aç ve tekrar dene.",
+    "webrtc_failed_ice": "WebRTC bağlanamadı (ICE) — bir kez daha dene veya DevTools konsolunu aç."
   },
   "toasts": {
     "context_refreshed": "Bağlam yenilendi.",
