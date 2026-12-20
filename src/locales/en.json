@@ -526,6 +526,11 @@
     "failed_generic": "Something went wrong.",
     "download_full": "download full .md (link valid 7 days)"
   },
+  "policy": {
+    "title": "Privacy Policy",
+    "notice": "A new Privacy Policy takes effect on 3 January 2027. Adam's voice now runs on our own server: OpenAI no longer receives your data, and recordings of your speech are not stored.",
+    "read": "Read it"
+  },
   "voice": {
     "title": "Voice with Adam",
     "intro": "Direct voice channel. A quiet room is best. Tap «Connect» and allow the microphone.",

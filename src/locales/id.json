@@ -441,6 +441,11 @@
     "failed_generic": "Ada yang salah.",
     "download_full": "unduh .md lengkap (tautan berlaku 7 hari)"
   },
+  "policy": {
+    "title": "Kebijakan privasi",
+    "notice": "Kebijakan privasi baru berlaku mulai 3 Januari 2027. Suara Adam kini berjalan di server kami sendiri: OpenAI tidak lagi menerima datamu dan rekaman ucapanmu tidak disimpan.",
+    "read": "Baca (bahasa Inggris)"
+  },
   "voice": {
     "title": "Suara dengan Adam",
     "intro": "Kanal suara langsung. Ruangan tenang lebih baik. Ketuk «Sambungkan» dan izinkan mikrofon.",

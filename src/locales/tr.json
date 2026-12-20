@@ -564,6 +564,11 @@
     "failed_generic": "Bir şeyler ters gitti.",
     "download_full": "tam .md indir (bağlantı 7 gün geçerli)"
   },
+  "policy": {
+    "title": "Gizlilik politikası",
+    "notice": "Yeni gizlilik politikası 3 Ocak 2027'de yürürlüğe giriyor. Adam'ın sesi artık kendi sunucumuzda çalışıyor: OpenAI artık verilerini almıyor, konuşma kayıtların saklanmıyor.",
+    "read": "Oku (İngilizce)"
+  },
   "voice": {
     "title": "Adam ile sesli",
     "intro": "Doğrudan sesli kanal. Sessiz bir oda en iyisidir. «Bağlan»a bas ve mikrofona izin ver.",

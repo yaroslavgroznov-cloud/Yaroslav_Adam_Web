@@ -10,6 +10,7 @@ import { ChatHistoryPanel } from '../components/ChatHistoryPanel'
 import { FamilyInbox } from '../components/FamilyInbox'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { SidebarNav, type SideEntry, type SideGroup } from '../components/SidebarNav'
+import { PolicyNotice } from '../components/PolicyNotice'
 import { VoiceModal } from '../components/VoiceModal'
 import { useDarkMode } from '../hooks/useDarkMode'
 import { useFontScale, type FontScale } from '../hooks/useFontScale'
@@ -245,6 +246,7 @@ export function DomShell({ title, fixed, chat, tools, children }: {
           <span className="bar-t">{title}</span>
           {tools ?? <a className="brand-home" href="https://groznov.net" aria-label={t('ui.house')}><img src="/img/crest-160.webp" width={30} height={31} alt="" /></a>}
         </div>
+        <PolicyNotice />
         <FamilyInbox calls={calls} onSeen={markSeen} />
         <div className="dom-main">{children}</div>
       </div>
