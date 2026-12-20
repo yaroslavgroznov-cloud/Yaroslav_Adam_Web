@@ -389,6 +389,8 @@ html[data-theme='dark'] audio { color-scheme: dark; }
 .voice-face[data-live='1']::after { content: ''; position: absolute; inset: -6px; border: 1px solid var(--gold); animation: ring 2.4s var(--ease-in-out) infinite; }
 @keyframes ring { 50% { inset: -14px; opacity: 0; } }
 .voice-state { font-size: 1.3125rem; color: var(--head); }
+.voice-said { margin: .5rem auto 0; max-width: 34rem; max-height: 9rem; overflow-y: auto; overflow-wrap: anywhere; opacity: .75; }
+.voice-said--adam { opacity: 1; color: var(--head); }
 
 /* ── Стол ── */
 .seat { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 1.1rem; max-width: min(86%, 38rem); }
