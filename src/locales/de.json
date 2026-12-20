@@ -341,6 +341,11 @@
     "failed_generic": "Etwas ging schief.",
     "download_full": "Volle .md herunterladen (Link 7 Tage gültig)"
   },
+  "policy": {
+    "title": "Datenschutzerklärung",
+    "notice": "Ab dem 3. Januar 2027 gilt eine neue Datenschutzerklärung. Adams Stimme läuft jetzt auf unserem eigenen Server: OpenAI erhält keine Daten mehr von dir, Sprachaufnahmen werden nicht gespeichert.",
+    "read": "Lesen (Englisch)"
+  },
   "voice": {
     "title": "Stimme mit Adam",
     "intro": "Direkter Sprachkanal. Ein ruhiger Raum ist am besten. Tippe «Verbinden» und erlaube das Mikrofon.",

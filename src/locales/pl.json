@@ -573,6 +573,11 @@
     "ago_hour": "{{n}} godz temu",
     "ago_day": "{{n}} dni temu"
   },
+  "policy": {
+    "title": "Polityka prywatności",
+    "notice": "Od 3 stycznia 2027 obowiązuje nowa polityka prywatności. Głos Adama działa teraz na naszym serwerze: OpenAI nie otrzymuje już twoich danych, a nagrania mowy nie są przechowywane.",
+    "read": "Przeczytaj (po angielsku)"
+  },
   "voice": {
     "title": "Glos z Adamem",
     "intro": "Bezposredni kanal glosowy. Najlepiej w cichym miejscu. Nacisnij «Polacz» i zezwol na mikrofon.",

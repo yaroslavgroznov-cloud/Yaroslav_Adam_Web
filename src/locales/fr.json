@@ -229,6 +229,11 @@
     "failed_generic": "Quelque chose a mal tourné.",
     "download_full": "télécharger le .md complet (lien valide 7 jours)"
   },
+  "policy": {
+    "title": "Politique de confidentialité",
+    "notice": "Une nouvelle politique de confidentialité s’applique à partir du 3 janvier 2027. La voix d’Adam fonctionne désormais sur notre propre serveur : OpenAI ne reçoit plus tes données et les enregistrements de ta voix ne sont pas conservés.",
+    "read": "Lire (en anglais)"
+  },
   "voice": {
     "title": "Voix avec Adam",
     "intro": "Canal vocal direct. Une pièce calme est préférable. Touche « Connecter » et autorise le micro.",
