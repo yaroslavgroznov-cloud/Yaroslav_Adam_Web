@@ -531,16 +531,15 @@
     "intro": "Прямой голосовой канал. Тихая комната — лучше всего. Нажми «Соединить», разреши микрофон.",
     "phase_idle": "Готов начать.",
     "phase_requesting": "Прошу разрешение…",
-    "phase_listening": "На связи — говори.",
-    "phase_hearing": "Слушаю тебя…",
-    "phase_thinking": "Думаю…",
-    "phase_speaking": "Говорю.",
+    "phase_connecting": "Соединяю…",
+    "phase_live": "На связи — говори.",
     "phase_closed": "Звонок завершён.",
     "connect_btn": "Соединить",
     "hangup_btn": "Положить",
     "session_failed": "Не удалось получить сессию.",
     "connect_failed": "Не удалось соединиться.",
-    "turn_failed": "Не расслышал — скажи ещё раз."
+    "ios_pwa_warning": "На iPhone голос работает только если открыть Адама как приложение. Закрой эту страницу, в Safari нажми «Поделиться» → «На экран Домой», открой иконку и попробуй снова.",
+    "webrtc_failed_ice": "WebRTC failed (ICE) — попробуй ещё раз или открой DevTools console."
   },
   "toasts": {
     "context_refreshed": "Контекст обновлён.",

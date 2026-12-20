@@ -1,57 +1,63 @@
-// API клиент для /voice/*: слух и речь Адама живут в Доме, чужих сервисов в канале нет (20.12.2026).
-import { BASE, jsonOrError, toApiError } from './http'
-
-export interface VoiceTurn {
-  role: 'user' | 'assistant'
-  content: string
+// API клиент для /voice/* — F.15, 2026-05-26.
+import { BASE, jsonOrError } from './http'
+export interface RealtimeSession {
+  id?: string
+  model?: string
+  voice?: string
+  expires_at?: number
+  client_secret: {
+    value: string
+    expires_at?: number
+  }
+  [k: string]: unknown
 }
 
-export type VoiceEvent =
-  | { t: 'heard'; text: string }
-  | { t: 'say'; text: string; audio: string | null }
-  | { t: 'done' }
-  | { t: 'error'; code: string }
-
-/** Допуск до микрофона: подписка, объём, кабинет. Отказ — ApiError с причиной. */
-export async function voiceSessionCreate(opts: { cabinet_session_id?: number } = {}): Promise<void> {
+export async function voiceSessionCreate(
+  opts: { voice?: string; model?: string; cabinet_session_id?: number } = {},
+): Promise<RealtimeSession> {
   const res = await fetch(`${BASE}/voice/session`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(opts),
   })
-  await jsonOrError(res)
+  return jsonOrError<RealtimeSession>(res)
 }
 
-/** Один ход: сказанное уходит звуком, ответ приходит строками NDJSON по мере готовности. */
-export async function* voiceTurn(
-  wav: ArrayBuffer,
-  opts: { cabinet_session_id?: number; history?: VoiceTurn[]; signal?: AbortSignal },
-): AsyncGenerator<VoiceEvent> {
-  const form = new FormData()
-  form.append('audio', new Blob([wav], { type: 'audio/wav' }), 'rech.wav')
-  if (opts.cabinet_session_id !== undefined) {
-    form.append('cabinet_session_id', String(opts.cabinet_session_id))
-    form.append('istoriya', JSON.stringify((opts.history ?? []).slice(-20)))
-  }
-  const res = await fetch(`${BASE}/voice/turn`, { method: 'POST', credentials: 'include', body: form, signal: opts.signal })
-  if (!res.ok) throw await toApiError(res)
-  if (!res.body) throw new Error('voice: пустой ответ')
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-  let buf = ''
-  let finished = false
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buf += value
-    const lines = buf.split('\n')
-    buf = lines.pop() ?? ''
-    for (const l of lines) {
-      if (!l.trim()) continue
-      const ev = JSON.parse(l) as VoiceEvent
-      if (ev.t === 'done' || ev.t === 'error') finished = true
-      yield ev
-    }
-  }
-  if (!finished) throw new Error('voice: ответ оборвался')
+// F.65: после завершения WebRTC voice-сессии — сливаем собранные turns
+// в ту же conversation (kind='voice'), чтобы Адам в чате помнил голос.
+// turns: [{role: 'user'|'assistant', content: string}, ...] в хронологии.
+// Бэкенд игнорирует пустой массив, бьёт по auth (фронт уже шлёт credentials).
+export interface VoiceTurn {
+  role: 'user' | 'assistant'
+  content: string
+  // 2026-06-04: timestamp того момента, когда событие пришло на data channel.
+  // Backend сортирует по нему перед сохранением — Whisper транскрипт юзера
+  // может прийти позже Adam'ового done и в turnsRef порядок становится
+  // обратным. ms epoch.
+  ts?: number
+}
+
+export interface VoiceTranscriptResult {
+  saved: number
+  ok: boolean
+  conversation_id?: string
+  skipped_reason?: string
+}
+
+export async function voiceTranscriptFlush(
+  turns: VoiceTurn[],
+  opts: { cabinet_session_id?: number } = {},
+): Promise<VoiceTranscriptResult> {
+  if (!turns.length) return { saved: 0, ok: true }
+  const res = await fetch(`${BASE}/voice/transcript`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      turns,
+      cabinet_session_id: opts.cabinet_session_id,
+    }),
+  })
+  return jsonOrError<VoiceTranscriptResult>(res)
 }

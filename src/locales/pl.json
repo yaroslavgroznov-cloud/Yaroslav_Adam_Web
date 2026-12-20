@@ -173,6 +173,7 @@
     "boundary_what_is": "Adam to serwis IT: rozmówca AI oparty na modelach językowych. Nie astrolog, nie lekarz, nie prawnik, nie doradca finansowy, nie psychoterapeuta. Wszystkie «gabinety» to tematyczne kąty rozmowy, nie usługi profesjonalne.",
     "boundary_diagnoses": "Żadnych diagnoz medycznych ani leczenia. W kwestiach zdrowia — do żywego lekarza.",
     "boundary_crisis": "W kryzysie Adam prowadzi do żywej osoby. Linia pomocy — zawsze pierwsza.",
+
     "boundary_no_predictions": "Żadnych przepowiedni zdarzeń, terminów, śmierci, chorób, rozwodów. Adam mówi o rytmach i metaforach, nie o przyszłości jako fakcie.",
     "boundary_no_death": "Żadnych prognoz śmierci, chorób, rozwodów. To szara strefa.",
     "cta_repeat_line": "Jeśli coś rezonuje — wejdź.",
@@ -578,16 +579,15 @@
     "intro": "Bezposredni kanal glosowy. Najlepiej w cichym miejscu. Nacisnij «Polacz» i zezwol na mikrofon.",
     "phase_idle": "Gotowy do rozmowy.",
     "phase_requesting": "Prosze o pozwolenie…",
-    "phase_listening": "Polaczony — mow.",
-    "phase_hearing": "Słucham cię…",
-    "phase_thinking": "Myślę…",
-    "phase_speaking": "Mówię.",
+    "phase_connecting": "Lacze…",
+    "phase_live": "Polaczony — mow.",
     "phase_closed": "Polaczenie zakonczone.",
     "connect_btn": "Polacz",
     "hangup_btn": "Rozlacz",
     "session_failed": "Nie udalo sie uzyskac sesji.",
     "connect_failed": "Nie udalo sie polaczyc.",
-    "turn_failed": "Nie dosłyszałem — powiedz jeszcze raz."
+    "ios_pwa_warning": "Na iPhonie glos dziala tylko gdy Adam jest otwarty jako aplikacja. Zamknij te strone, w Safari nacisnij «Udostepnij» → «Dodaj do ekranu domowego», otworz ikone i sprobuj jeszcze raz.",
+    "webrtc_failed_ice": "WebRTC failed (ICE) — sprobuj jeszcze raz lub otworz DevTools console."
   },
   "morning": {
     "section_title": "Adam rano",
