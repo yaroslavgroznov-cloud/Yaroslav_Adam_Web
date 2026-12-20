@@ -531,15 +531,18 @@
     "intro": "Direct voice channel. A quiet room is best. Tap «Connect» and allow the microphone.",
     "phase_idle": "Ready to start.",
     "phase_requesting": "Requesting session…",
-    "phase_connecting": "Connecting…",
-    "phase_live": "Live — speak.",
+    "phase_listening": "Live — speak.",
+    "phase_hearing": "Hearing you…",
+    "phase_thinking": "Thinking…",
+    "phase_speaking": "Speaking.",
     "phase_closed": "Call ended.",
+    "choose": "Adam's voice: tap to listen",
+    "option": "Voice {{n}}",
     "connect_btn": "Connect",
     "hangup_btn": "Hang up",
     "session_failed": "Could not get session.",
     "connect_failed": "Could not connect.",
-    "ios_pwa_warning": "On iPhone, voice works only when Adam is opened as an app. Close this page, in Safari tap «Share» → «Add to Home Screen», open the icon and try again.",
-    "webrtc_failed_ice": "WebRTC failed (ICE) — try again or open the DevTools console."
+    "turn_failed": "I missed that — please say it again."
   },
   "toasts": {
     "context_refreshed": "Context refreshed.",

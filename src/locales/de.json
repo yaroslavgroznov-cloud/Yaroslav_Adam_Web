@@ -35,7 +35,6 @@
     "section_boundaries": "grenzen",
     "boundary_diagnoses": "Keine medizinischen Diagnosen. Adam ist kein Arzt.",
     "boundary_crisis": "In einer Krise führt Adam zu einem lebendigen Menschen. Die Hotline kommt zuerst.",
-
     "boundary_no_death": "Keine Vorhersagen von Tod, Krankheit, Scheidung. Das ist eine Grauzone.",
     "cta_repeat_line": "Wenn etwas resoniert — komm herein.",
     "footer_house": "HAUS GROZNOV · MMXXVI",
@@ -347,15 +346,18 @@
     "intro": "Direkter Sprachkanal. Ein ruhiger Raum ist am besten. Tippe «Verbinden» und erlaube das Mikrofon.",
     "phase_idle": "Bereit zu starten.",
     "phase_requesting": "Sitzung anfordern…",
-    "phase_connecting": "Verbinde…",
-    "phase_live": "Live — sprich.",
+    "phase_listening": "Live — sprich.",
+    "phase_hearing": "Ich höre dich…",
+    "phase_thinking": "Ich denke nach…",
+    "phase_speaking": "Ich spreche.",
     "phase_closed": "Anruf beendet.",
+    "choose": "Adams Stimme: antippen und anhören",
+    "option": "Stimme {{n}}",
     "connect_btn": "Verbinden",
     "hangup_btn": "Auflegen",
     "session_failed": "Sitzung konnte nicht geholt werden.",
     "connect_failed": "Verbindung fehlgeschlagen.",
-    "ios_pwa_warning": "Auf dem iPhone funktioniert die Stimme nur, wenn Adam als App geöffnet ist. Schließe diese Seite, tippe in Safari auf «Teilen» → «Zum Home-Bildschirm», öffne das Symbol und versuche es erneut.",
-    "webrtc_failed_ice": "WebRTC fehlgeschlagen (ICE) — versuche es erneut oder öffne die DevTools-Konsole."
+    "turn_failed": "Das habe ich nicht verstanden — sag es bitte noch einmal."
   },
   "toasts": {
     "context_refreshed": "Kontext aktualisiert.",
