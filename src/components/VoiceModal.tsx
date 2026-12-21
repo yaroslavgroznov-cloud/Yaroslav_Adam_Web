@@ -8,6 +8,7 @@ import { ApiError, errorText, isPaywall } from '../api/http'
 import { VOICES, voiceSessionCreate, type VoiceName, type VoiceTurn } from '../api/voice'
 import { Modal, Paywall } from '../dom/kit'
 import { Call, type CallState } from '../voice/call'
+import { voiceSleeps } from '../voice/night'
 
 type Phase = 'idle' | 'requesting' | CallState | 'error' | 'closed'
 
@@ -101,6 +102,8 @@ export function VoiceModal({ onClose, cabinetSessionId }: {
   }
 
   const talking = phase !== 'idle' && phase !== 'error' && phase !== 'closed'
+  // Ночью голос Дома спит (21.12.2026): не соединяем впустую, а говорим почему и куда писать.
+  const sleeps = !talking && voiceSleeps()
   return (
     <Modal title={t('voice.title')} onClose={onClose} keep={talking}>
       <div className="voice-win">
@@ -114,7 +117,8 @@ export function VoiceModal({ onClose, cabinetSessionId }: {
         {said.assistant && <p className="voice-said voice-said--adam" aria-live="polite">{said.assistant}</p>}
         {missed && <p className="note" role="alert">{t('voice.turn_failed')}</p>}
       </div>
-      {phase === 'idle' && <p>{t('voice.intro')}</p>}
+      {sleeps && <div className="note" role="status"><p>{t('night.voice_sleeps')}</p></div>}
+      {phase === 'idle' && !sleeps && <p>{t('voice.intro')}</p>}
       {phase === 'error' && (isPaywall(error) ? <Paywall error={error} /> : <div className="warn" role="alert"><p>{why}</p></div>)}
       {!talking && (
         <div className="voice-pick" role="group" aria-label={t('voice.choose')}>
@@ -129,7 +133,7 @@ export function VoiceModal({ onClose, cabinetSessionId }: {
       <p style={{ textAlign: 'center' }}>
         {talking
           ? <button type="button" className="btn btn--quiet" onClick={() => { hang(); setPhase('closed') }}>{t('voice.hangup_btn')}</button>
-          : <button type="button" className="btn" data-first onClick={() => void connect()}>{t(phase === 'idle' ? 'voice.connect_btn' : 'ui.call_again')}</button>}
+          : <button type="button" className="btn" data-first disabled={sleeps} onClick={() => void connect()}>{t(phase === 'idle' ? 'voice.connect_btn' : 'ui.call_again')}</button>}
       </p>
     </Modal>
   )

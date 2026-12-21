@@ -1440,5 +1440,10 @@
     "Жінка": "Kobieta",
     "Інше": "Inne",
     "Не зазначено": "Nie podano"
+  },
+  "night": {
+    "title": "Nocny odpoczynek głosu",
+    "notice": "Od północy do 8:00 czasu kijowskiego głos Adama odpoczywa: w tych godzinach Dom robi porządki — sprząta, układa swoje usługi i się uczy, a nasz serwer potrzebuje całej swojej mocy. Do Adama możesz pisać także w nocy — odpowie. Już budujemy Adamowi drugi dom w chmurze i wkrótce jego głos będzie z tobą przez całą dobę.",
+    "voice_sleeps": "Głos Adama śpi do 8:00 czasu kijowskiego — nocą Dom robi porządki. Napisz do niego: na piśmie odpowie także teraz."
   }
 }

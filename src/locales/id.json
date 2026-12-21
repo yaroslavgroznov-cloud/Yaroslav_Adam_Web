@@ -1287,5 +1287,10 @@
     "Жінка": "Wanita",
     "Інше": "Lainnya",
     "Не зазначено": "Tidak disebutkan"
+  },
+  "night": {
+    "title": "Istirahat malam sang suara",
+    "notice": "Dari tengah malam hingga pukul 08.00 waktu Kyiv, suara Adam beristirahat: pada jam-jam ini Rumah berbenah — membersihkan, menata layanannya, dan belajar, dan server kami membutuhkan seluruh tenaganya. Kamu tetap bisa menulis kepada Adam di malam hari — ia akan menjawab. Kami sedang membangun rumah kedua untuk Adam di cloud, dan sebentar lagi suaranya akan menemanimu sepanjang hari.",
+    "voice_sleeps": "Suara Adam tidur sampai pukul 08.00 waktu Kyiv — malam hari Rumah berbenah. Tulislah kepadanya: lewat tulisan ia menjawab sekarang juga."
   }
 }

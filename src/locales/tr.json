@@ -1287,5 +1287,10 @@
     "Жінка": "Kadın",
     "Інше": "Diğer",
     "Не зазначено": "Belirtilmedi"
+  },
+  "night": {
+    "title": "Sesin gece dinlenmesi",
+    "notice": "Kyiv saatiyle gece yarısından sabah 8'e kadar Adam'ın sesi dinleniyor: bu saatlerde Ev kendine çeki düzen veriyor — temizliyor, hizmetlerini düzenliyor ve öğreniyor; sunucumuzun tüm gücüne ihtiyacı var. Adam'a gece de yazabilirsin, sana cevap verir. Adam için bulutta ikinci bir ev kuruyoruz; çok yakında sesi günün her saatinde seninle olacak.",
+    "voice_sleeps": "Adam'ın sesi Kyiv saatiyle 08:00'e kadar uyuyor — gece Ev kendine çeki düzen veriyor. Ona yaz: yazılı olarak şimdi de cevap verir."
   }
 }
