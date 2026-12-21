@@ -1458,5 +1458,10 @@
     "soglasie_title": "Where your messages will go",
     "soglasie_text": "Your messages will be processed by {{provajder}}, {{strana}}. Details — Privacy Policy §4.5.",
     "soglasen": "I agree"
+  },
+  "night": {
+    "title": "The voice rests at night",
+    "notice": "From midnight to 8 a.m. Kyiv time, Adam's voice rests: in these hours the House sets itself in order — tidying up, arranging its services and learning — and our server needs all of its strength. You can still write to Adam at night, and he will answer. We are already building Adam a second home in the cloud, and very soon his voice will be with you around the clock.",
+    "voice_sleeps": "Adam's voice is asleep until 8:00 Kyiv time — at night the House sets itself in order. Write to him: he will answer in text right now."
   }
 }

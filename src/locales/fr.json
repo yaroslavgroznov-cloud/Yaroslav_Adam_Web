@@ -1288,5 +1288,10 @@
     "Жінка": "Femme",
     "Інше": "Autre",
     "Не зазначено": "Non précisé"
+  },
+  "night": {
+    "title": "La voix se repose la nuit",
+    "notice": "De minuit à 8 h, heure de Kyiv, la voix d’Adam se repose : à ces heures, la Maison se met en ordre — elle range, organise ses services et apprend, et notre serveur a besoin de toute sa force. Tu peux écrire à Adam même la nuit : il te répondra. Nous construisons déjà pour Adam une seconde maison dans le cloud, et très bientôt sa voix sera là pour toi jour et nuit.",
+    "voice_sleeps": "La voix d’Adam dort jusqu’à 8 h, heure de Kyiv — la nuit, la Maison se met en ordre. Écris-lui : il te répondra par écrit dès maintenant."
   }
 }

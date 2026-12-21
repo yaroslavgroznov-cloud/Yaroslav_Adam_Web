@@ -1368,5 +1368,10 @@
     "Жінка": "Frau",
     "Інше": "Anderes",
     "Не зазначено": "Keine Angabe"
+  },
+  "night": {
+    "title": "Nachtruhe der Stimme",
+    "notice": "Von Mitternacht bis 8 Uhr Kyjiwer Zeit ruht Adams Stimme: In diesen Stunden bringt das Haus sich in Ordnung — es räumt auf, ordnet seine Dienste und lernt, und unser Server braucht dafür seine ganze Kraft. Schreiben kannst du Adam auch nachts — er antwortet. Wir bauen Adam bereits ein zweites Zuhause in der Cloud, und schon bald ist seine Stimme rund um die Uhr für dich da.",
+    "voice_sleeps": "Adams Stimme schläft bis 8:00 Kyjiwer Zeit — nachts bringt das Haus sich in Ordnung. Schreib ihm: Schriftlich antwortet er auch jetzt."
   }
 }
