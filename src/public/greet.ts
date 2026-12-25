@@ -13,6 +13,17 @@ export function greet(video: HTMLVideoElement) {
     en: ['Pause portrait animation', 'Resume portrait animation'],
     de: ['Porträtanimation pausieren', 'Porträtanimation fortsetzen'],
     pl: ['Wstrzymaj animację portretu', 'Wznów animację portretu'],
+    fr: ['Mettre en pause l’animation du portrait', 'Reprendre l’animation du portrait'],
+    es: ['Pausar la animación del retrato', 'Reanudar la animación del retrato'],
+    be: ['Спыніць анімацыю партрэта', 'Ажывіць партрэт'],
+    yi: ['אָפּשטעלן די אַנימאַציע פֿון פּאָרטרעט', 'פֿאָרזעצן די אַנימאַציע פֿון פּאָרטרעט'],
+    ar: ['إيقاف حركة الصورة مؤقتًا', 'استئناف حركة الصورة'],
+    he: ['השהיית אנימציית הדיוקן', 'המשך אנימציית הדיוקן'],
+    tr: ['Portre animasyonunu duraklat', 'Portre animasyonunu sürdür'],
+    id: ['Jeda animasi potret', 'Lanjutkan animasi potret'],
+    el: ['Παύση της κίνησης του πορτρέτου', 'Συνέχιση της κίνησης του πορτρέτου'],
+    hi: ['चित्र का एनिमेशन रोकें', 'चित्र का एनिमेशन फिर चलाएँ'],
+    zh: ['暂停肖像动画', '继续肖像动画'],
   }
   const update = () => {
     const names = labels[document.documentElement.lang.split('-')[0]] ?? labels.en

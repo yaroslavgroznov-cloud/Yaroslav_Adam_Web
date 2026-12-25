@@ -24,14 +24,29 @@
         var dark = t === 'dark' || (t !== 'light' && (h >= 19 || h < 7));
         d.dataset.theme = dark ? 'dark' : 'light';
         var root = p === '/' || p === '/pricing' || /^\/welcome/.test(p);
-        var pub = root || /^\/(terms|privacy|refund)(-en)?$/.test(p) || /^\/(uk|en|pl|de)(\/pricing)?$/.test(p);
-        if (!pub) { d.classList.add('not-public'); return }
+        // Перечни — те же, что PUBLIC_LANGS и RTL_LANGS в src/public/paths.ts.
+        var langs = ['uk', 'en', 'pl', 'de', 'fr', 'es', 'be', 'yi', 'ar', 'he', 'tr', 'id', 'el', 'hi', 'zh'];
+        var m = /^\/([a-z]{2})(\/pricing)?$/.exec(p);
+        var own = m && langs.indexOf(m[1]) >= 0 ? m[1] : null;
+        var pub = root || own || /^\/(terms|privacy|refund)(-en)?$/.test(p);
+        if (!pub) {
+          d.classList.add('not-public');
+          // Fallback внутрь Дома отдаётся разметкой русского лендинга: в поиск не идёт.
+          [].forEach.call(document.querySelectorAll('link[rel=canonical],link[hreflang],meta[name=robots]'), function (x) { x.remove() });
+          var r = document.createElement('meta'); r.name = 'robots'; r.content = 'noindex'; document.head.appendChild(r);
+          var u = (L('adam.uiLang') || navigator.language || 'ru').slice(0, 2).toLowerCase();
+          d.lang = u === 'zh' ? 'zh-Hans' : u;
+          d.dir = ['ar', 'he', 'yi'].indexOf(u) >= 0 ? 'rtl' : 'ltr';
+          return
+        }
+        // Пререндер уже несёт lang и dir; в dev-сервере ставим их по адресу.
+        if (own) { d.lang = own === 'zh' ? 'zh-Hans' : own; d.dir = ['ar', 'he', 'yi'].indexOf(own) >= 0 ? 'rtl' : 'ltr' }
         document.querySelector('meta[name=theme-color]').content = dark ? '#1F1611' : '#F4EDDF';
         // Гость с другим языком сразу попадает на свою страницу. Роботы читают адрес как есть.
         if (root && !/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent)) {
           var l = (L('adam.uiLang') || navigator.language || 'ru').slice(0, 2).toLowerCase();
           if (l !== 'ru') {
-            if (['uk', 'en', 'pl', 'de'].indexOf(l) < 0) l = 'en';
+            if (langs.indexOf(l) < 0) l = 'en';
             location.replace('/' + l + (p === '/pricing' ? p : '') + location.search + location.hash);
           }
         }
