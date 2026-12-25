@@ -60,6 +60,11 @@ export const LOCALE_TO_CURRENCY: Record<string, CurrencyCode | null> = {
   de: 'EUR',
   el: 'EUR',
   fr: 'EUR',
+  es: 'EUR',
+  // Без местной валюты: у be её нет в списке, у ar и yi читатели в разных странах.
+  be: null,
+  yi: null,
+  ar: null,
   he: 'ILS',
   hi: 'INR',
   id: 'IDR',

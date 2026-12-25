@@ -202,7 +202,7 @@ export function PricingPage({ lang }: { lang: PublicLang }): React.ReactElement 
           )}
           <p>
             {t('pricing.refund_link_prefix')}{' '}
-            <a className="link" href={lang === 'ru' || lang === 'uk' ? '/refund' : '/refund-en'}>/refund</a>
+            <a className="link" href={lang === 'ru' || lang === 'uk' ? '/refund' : '/refund-en'} dir="ltr">/refund</a>
           </p>
           <p>
             {t('pricing.house_support_note')}{' '}

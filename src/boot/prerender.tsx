@@ -11,12 +11,12 @@ import { LegalPage } from '../components/LegalPage'
 import { LandingPage } from '../components/LandingPage'
 import { PricingPage } from '../components/PricingPage'
 import {
-  LEGAL_DOCS, LEGAL_TITLES, legalFile, legalHref, legalLang, PUBLIC_LANGS, publicHref, type LegalDoc, type PublicLang, type PublicPage,
+  LEGAL_DOCS, LEGAL_TITLES, langTag, legalFile, legalHref, legalLang, PUBLIC_LANGS, publicHref, RTL_LANGS, type LegalDoc, type PublicLang, type PublicPage,
 } from '../public/paths'
 
-const dict = import.meta.glob('../locales/{ru,uk,en,pl,de}.json', { query: '?public', eager: true, import: 'default' }) as Record<string, ResourceKey>
+const dict = import.meta.glob('../locales/*.json', { query: '?public', eager: true, import: 'default' }) as Record<string, ResourceKey>
 
-export { LEGAL_DOCS, legalFile, legalHref, legalLang, PUBLIC_LANGS, publicHref }
+export { langTag, LEGAL_DOCS, legalFile, legalHref, legalLang, PUBLIC_LANGS, publicHref, RTL_LANGS }
 export const PAGES: PublicPage[] = ['home', 'pricing']
 
 async function dictionary(lang: PublicLang): Promise<I18n> {

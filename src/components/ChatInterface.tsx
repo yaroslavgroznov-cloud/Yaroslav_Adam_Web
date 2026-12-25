@@ -83,6 +83,17 @@ export function ChatInterface(): React.ReactElement {
     en: 'Offline. Your draft stays in this tab. Send it when you reconnect.',
     pl: 'Brak sieci. Szkic pozostaje w tej karcie. Wyślij go po połączeniu.',
     de: 'Offline. Der Entwurf bleibt in diesem Tab. Sende ihn, wenn du wieder online bist.',
+    fr: 'Hors ligne. Le brouillon reste dans cet onglet. Envoyez-le une fois reconnecté.',
+    es: 'Sin conexión. El borrador se queda en esta pestaña. Envíalo cuando vuelvas a conectarte.',
+    be: 'Няма сеткі. Чарнавік застаецца ў гэтай укладцы. Адпраўце яго пасля падключэння.',
+    yi: 'ניטאָ קיין נעץ. דער אַרויסוואָרף בלײַבט אין דעם קוויטל. שיקט אים ווען איר וועט ווידער זײַן פֿאַרבונדן.',
+    ar: 'لا يوجد اتصال. تبقى المسودة في هذا اللسان. أرسلها عند عودة الاتصال.',
+    he: 'אין חיבור. הטיוטה נשארת בלשונית הזו. שלחו אותה כשהחיבור יחזור.',
+    tr: 'Çevrimdışı. Taslak bu sekmede kalır. Bağlanınca gönderin.',
+    id: 'Offline. Draf tetap di tab ini. Kirim setelah tersambung kembali.',
+    el: 'Χωρίς σύνδεση. Το πρόχειρο μένει σε αυτή την καρτέλα. Στείλτε το όταν συνδεθείτε ξανά.',
+    hi: 'आप ऑफ़लाइन हैं। मसौदा इसी टैब में रहेगा। कनेक्शन लौटने पर भेजें।',
+    zh: '当前离线。草稿保留在此标签页中，联网后再发送。',
   } as Record<string, string>)[i18n.language.split('-')[0]] ?? 'Offline'
   const viewing = useUrl().searchParams.get('c')
   const files = useAttachments()

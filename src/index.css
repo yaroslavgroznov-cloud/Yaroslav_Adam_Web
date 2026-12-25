@@ -35,7 +35,7 @@
   --color-house-gold-deep-dark:  #C9A227;  /* в dark mode возвращаемся к яркому золоту */
   --color-sepia-ink:             #5C4633;  /* warm sepia — lead-цитаты на пергаменте */
   --color-sepia-ink-dark:        #C4A98B;  /* light sepia для dark mode */
-  --font-serif: "EB Garamond", Georgia, "Noto Serif", "Noto Serif Hebrew", "Noto Serif Devanagari",
+  --font-serif: "EB Garamond", Georgia, "Noto Serif", "Noto Serif Hebrew", "Noto Serif Devanagari", "Noto Naskh Arabic",
     "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Times New Roman", serif;
 }
 

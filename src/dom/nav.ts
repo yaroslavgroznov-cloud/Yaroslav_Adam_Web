@@ -2,7 +2,7 @@
 // экран, открытая беседа и фильтры читаются из него, «назад» браузера работает.
 import { useEffect, useSyncExternalStore } from 'react'
 
-import { parseLegalPath, parsePublicPath } from '../public/paths'
+import { parseLegalPath, parsePublicPath, PUBLIC_LANGS } from '../public/paths'
 
 const listeners = new Set<() => void>()
 const notify = (): void => { for (const l of listeners) l() }
@@ -53,7 +53,7 @@ export function useLinks(): void {
 
 const SLUG = /^[a-z0-9_-]{1,64}$/i
 // Куда можно вернуть человека после входа. Чужой адрес сюда не попадёт.
-const RETURN_OK = /^\/(?:(?:uk|en|pl|de)\/)?(?:pricing|chat|cabinets|songs|put|tasks|archive|stol|rod|model)(?:[/?#]|$)/
+const RETURN_OK = new RegExp(`^/(?:(?:${PUBLIC_LANGS.join('|')})/)?(?:pricing|chat|cabinets|songs|put|tasks|archive|stol|rod|model)(?:[/?#]|$)`)
 
 /** Письма и порог ведут в /chat с поручением в параметрах: кабинет, заявка, возврат. */
 export function entryRedirect(url: URL): string | null {

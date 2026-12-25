@@ -10,7 +10,7 @@ import { useFontScale } from '../hooks/useFontScale'
 import { useHydrated } from '../hooks/useHydrated'
 import { STORAGE_KEY } from '../i18n'
 import PRODAVEC from '../legal/prodavec.json'
-import { LANG_NAMES, legalHref, PUBLIC_LANGS, publicHref, type LegalDoc, type PublicLang, type PublicPage } from './paths'
+import { LANG_NAMES, langTag, legalHref, PUBLIC_LANGS, publicHref, type LegalDoc, type PublicLang, type PublicPage } from './paths'
 
 function rememberLang(lang: PublicLang): void {
   try { window.localStorage.setItem(STORAGE_KEY, lang) } catch { /* приватный режим: язык останется в адресе */ }
@@ -74,7 +74,7 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
               window.location.assign(hrefIn(next))
             }}
           >
-            {langs.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
+            {langs.map((l) => <option key={l} value={l} lang={langTag(l)}>{LANG_NAMES[l]}</option>)}
           </select>
           <button
             type="button"
@@ -100,7 +100,10 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
             {t('landing.footer_birth')}
           </p>
           {/* Продавец — канон _control/prodavec/prodavec.json (Б-5), раздаёт razdat.py */}
-          <p className="pub-foot-seller">{(PRODAVEC.footer as Record<string, string>)[lang] ?? PRODAVEC.footer.en}</p>
+          {/* Канон продавца — на en, uk и ru; остальным английская строка, помеченная как есть. */}
+          <p className="pub-foot-seller" {...(lang in PRODAVEC.footer ? {} : { lang: 'en', dir: 'ltr' })}>
+            {(PRODAVEC.footer as Record<string, string>)[lang] ?? PRODAVEC.footer.en}
+          </p>
           <ul>
             <li>{t('landing.footer_terms_label')}: <a href="/terms" lang="uk">Українська</a> · <a href="/terms-en" lang="en">English</a></li>
             <li>{t('landing.footer_privacy_label')}: <a href="/privacy" lang="uk">Українська</a> · <a href="/privacy-en" lang="en">English</a></li>
@@ -110,7 +113,7 @@ export function Shell({ lang, page, children }: ShellProps): React.ReactElement 
             {langs.map((l) => (
               <li key={l}>
                 <a
-                  href={hrefIn(l)} hrefLang={l} lang={l}
+                  href={hrefIn(l)} hrefLang={langTag(l)} lang={langTag(l)}
                   aria-current={l === lang ? 'true' : undefined}
                   onClick={() => keep(l)}
                 >

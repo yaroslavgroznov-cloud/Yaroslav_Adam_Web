@@ -39,9 +39,15 @@ const STEPS: { title: string; price: string; text: string }[] = [
   { title: 'tiers.x_title', price: 'tiers.x_price_launch', text: 'tiers.x_subtitle' },
 ]
 
-// В английском и немецком названия культур пишутся с прописной и в перечислении.
+// В этих языках названия культур и в перечислении пишутся как в словаре.
+const KEEP_CASE: readonly PublicLang[] = ['en', 'de', 'id', 'el', 'tr']
 function roomName(name: string, lang: PublicLang): string {
-  return lang === 'en' || lang === 'de' ? name : name.toLocaleLowerCase(lang)
+  return KEEP_CASE.includes(lang) ? name : name.toLocaleLowerCase(lang)
+}
+
+// Запятая и точка своей письменности.
+const LIST_MARKS: Partial<Record<PublicLang, [string, string]>> = {
+  ar: ['، ', '.'], zh: ['、', '。'], hi: [', ', '।'],
 }
 
 export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement {
@@ -155,7 +161,7 @@ export function LandingPage({ lang }: { lang: PublicLang }): React.ReactElement 
             </div>
             <div>
               <dt>{t('home.rooms_h')}</dt>
-              <dd>{t('home.rooms_p')} {ROOM_KEYS.map((r) => roomName(t(`rooms.${r}`), lang)).join(', ')}.</dd>
+              <dd>{t('home.rooms_p')} {ROOM_KEYS.map((r) => roomName(t(`rooms.${r}`), lang)).join((LIST_MARKS[lang] ?? [', '])[0])}{LIST_MARKS[lang]?.[1] ?? '.'}</dd>
             </div>
           </dl>
         </section>
